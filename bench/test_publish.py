@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import re
 import tempfile
@@ -21,10 +22,10 @@ def record(directory, case, launch, cost=1):
                slots=128, active_bots=launch["bots"], live_bots=launch["bots"], moving_bots=launch["bots"],
                props=0, startup_s=1.5, target_hz=1000 / 15, use_requests=0, awake_peak=0, entities=200,
                lua_work_sum=0, heap_start_kib=200, heap_end_kib=210, extra="private")
-    if launch["variant"].startswith("turbo"):
-        row.update(turbo_version=p.RELEASE, queue_end=0, queue_peak=0, queue_samples=1, dropped=0,
-                   worker_count=0 if launch["variant"] == "turbo_safe" else min(2, case.cpus - 1))
     n = round(case.seconds * row["target_hz"])
+    if launch["variant"].startswith("turbo"):
+        row.update(turbo_version=p.RELEASE, queue_end=0, queue_peak=0, queue_samples=math.ceil(n / 67) + 1, dropped=0,
+                   worker_count=0 if launch["variant"] == "turbo_safe" else min(2, case.cpus - 1))
     row["seconds"] = n * .015
     tick = [f"{i},15,{cost if i < n * .99 else 10},-1,0,0,0.125,-1,0.1,-1" for i in range(n)]
     ticks = ("\n".join([p.TICKS, *tick]) + "\n").encode("ascii")
@@ -82,6 +83,17 @@ class PublicationTest(unittest.TestCase):
                 ticks.write_bytes(clean.replace(source, bad, 1))
                 p.validate(self.root, case, expected, row, {})
 
+    def test_rate_uses_total_elapsed_time(self):
+        case = p.CASES["boundary"]
+        row = record(self.root, case, next(case.launches()))
+        path = self.root / (row["id"] + ".csv")
+        trace, _ = p.table(path.read_bytes(), p.TICKS)
+        trace["interval_ms"] = [5, 25] * 1000
+        metrics = p.tick_metrics(trace, row, case)
+        self.assertEqual(metrics["actual_hz"], 66.66667)
+        self.assertEqual(metrics["interval_p99_ms"], 25)
+        self.assertEqual(metrics["interval_over_1_5x"], 1000)
+
     def test_release_and_affinity(self):
         for name, variant, workers in (("overhead", "turbo_safe", 0), ("scale1", "turbo", 0),
                                        ("scale2", "turbo", 1), ("scale20", "turbo", 2)):
@@ -89,7 +101,8 @@ class PublicationTest(unittest.TestCase):
             expected = next(r for r in case.launches() if r["variant"] == variant)
             row = record(self.root, case, expected)
             self.assertEqual(p.validate(self.root, case, expected, row, {})["worker_count"], workers)
-            for bad in (dict(worker_count=workers + 1), dict(turbo_version="pilot"), dict(cpus=[42])):
+            for bad in (dict(worker_count=workers + 1), dict(turbo_version="pilot"), dict(cpus=[42]),
+                        dict(queue_samples=0)):
                 with self.subTest(name=name, bad=bad), self.assertRaises(ValueError):
                     p.validate(self.root, case, expected, {**row, **bad}, {})
 

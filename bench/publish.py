@@ -250,6 +250,9 @@ def validate(directory, case, expected, record, files):
     name = expected["id"]
     ticks, clean = table(read_trace(directory, name + ".csv"), TICKS)
     metrics = tick_metrics(ticks, out, case)
+    if turbo:
+        require(out["queue_samples"] == math.ceil(metrics["sample_count"] / 67) + 1
+                and out["queue_end"] <= out["queue_peak"], "invalid queue sampling")
     files[name + ".csv.gz"] = pack(clean)
     host, clean = host_metrics(read_trace(directory, name + ".host.json"))
     files[name + ".host.json.gz"] = pack(clean)
@@ -507,6 +510,12 @@ def section(group, results, files):
             else:
                 if row["moving_bots"] < row["bots"]:
                     issues.append(f"{row['moving_bots']} of {row['bots']} bots moved")
+                if row["actual_hz"] < .98 * row["target_hz"]:
+                    issues.append(f"rate fell to {row['actual_hz']:.2f} Hz")
+                if row["over_250ms"]:
+                    issues.append(f"{row['over_250ms']} intervals exceeded 250 ms")
+                if row["thread_p99_ms"] > 1000 / row["target_hz"]:
+                    issues.append(f"P99 CPU reached {row['thread_p99_ms']:.3f} ms")
                 if not row["shutdown_hook"]:
                     issues.append("shutdown marker missing")
                 if row.get("queue_end") or row.get("dropped"):
