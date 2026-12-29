@@ -42,7 +42,7 @@ Create the `bin` folder if needed. The entry point should now be `garrysmod/addo
 
 Start the dedicated server using its usual launcher. Load a map and wait for a few active ticks. Run `srcds_turbo_status` at the **server console**. Check that the reported version matches `VERSION` and that the expected modules are active. A missing or mismatched binary prevents activation. Confirm the server architecture, package version and both paths before restarting.
 
-On first use the server writes `garrysmod/data/srcds_turbo/config.json`. Keep a copy before editing. Set `"language": "ru"` for Russian server messages or `"language": "en"` for English. Use `srcds_turbo_reload` to apply configuration changes. If parsing fails, fix the JSON and reload. To regenerate defaults, stop SRCDS and move the configuration to a backup location before starting again.
+Review the [profiles, defaults and recovery steps](CONFIGURATION.md). On first use the server writes `garrysmod/data/srcds_turbo/config.json`. Keep a copy before editing. Set `"language": "ru"` for Russian server messages or `"language": "en"` for English. Use `srcds_turbo_reload` to apply configuration changes. If parsing fails, fix the JSON and reload. To regenerate defaults, stop SRCDS and move the configuration to a backup location before starting again.
 
 | Server console command | Purpose |
 |---|---|

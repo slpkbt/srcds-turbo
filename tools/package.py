@@ -11,7 +11,7 @@ import manage
 BASE = Path(__file__).resolve().parents[1]
 EXTRA = (
     "VERSION", "LICENSE", "THIRD_PARTY.md", "tools/manage.py",
-    "docs/INSTALL.md", "docs/UPDATES.md", "docs/DASHBOARD.md", "docs/PHYSICS.md", "docs/PROFILER.md",
+    "docs/INSTALL.md", "docs/CONFIGURATION.md", "docs/UPDATES.md", "docs/DASHBOARD.md", "docs/PHYSICS.md", "docs/PROFILER.md",
     "dashboard/serve.py", "dashboard/index.html", "dashboard/style.css", "dashboard/locale.js",
     "dashboard/app.js", "dashboard/mark.svg",
 )

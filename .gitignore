@@ -1,6 +1,7 @@
 /build*/
 /out/
 /dist/
+/dist-repeat/
 __pycache__/
 *.py[cod]
 .venv/
