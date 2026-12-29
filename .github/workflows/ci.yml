@@ -67,6 +67,8 @@ jobs:
           python -B bench/test_run.py
           python -B bench/test_publish.py
           python -B bench/test_density.py
+          python -B bench/test_pool_report.py
+          python -B bench/suite.py --lab lab --probe probe.dll --out results
           python -B tests/test_manage.py
           python -B dashboard/test_monitor.py
           python -B tests/guard_profiler_luajit.py

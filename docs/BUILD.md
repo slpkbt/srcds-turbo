@@ -32,6 +32,7 @@ python -B dashboard/test_monitor.py
 python -B bench/test_run.py
 python -B bench/test_publish.py
 python -B bench/test_density.py
+python -B bench/test_pool_report.py
 ```
 
 The native executable checks spatial answers against a brute-force reference, including repeated coordinates and ties. It also tests rejection, restart under load, FIFO delivery, checksums, telemetry failure and measurement windows. The LuaJIT tests exercise hook lifecycle, PhysicsGuard and cancellation with substituted engine objects. Live game tests are separate.
