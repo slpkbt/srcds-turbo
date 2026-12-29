@@ -41,6 +41,19 @@ class DensityTest(unittest.TestCase):
             self.assertEqual(pair[0]["variant"], pair[1]["variant"])
             self.assertTrue(all(r["cpus"] == [0, 1] and r["bots"] == 64 for r in pair))
 
+    def test_longer_window_and_distinct_report(self):
+        case = density.plan_for(Namespace(extended=True))
+        self.assertEqual((case.seconds, case.warmup, case.cpus), (42, 6, 2))
+        pairs = [[trial(spec, seconds=42, end_s=42) for spec in pair] for pair in density.schedule()]
+        pairs[0][1].update(begin_s=3.2, end_s=45.2)
+        self.assertTrue(density.valid_pair(pairs[0]))
+        text = density.render(pairs, case)
+        self.assertIn("results/density-42/summary.json", text)
+        self.assertIn("--extended", text)
+        self.assertNotIn("results/density/summary.json", text)
+        pairs[0][1].update(begin_s=4.3, end_s=46.3)
+        self.assertFalse(density.valid_pair(pairs[0]))
+
     def test_window_overlap(self):
         pair = next(density.schedule())
         ns = 1_000_000_000

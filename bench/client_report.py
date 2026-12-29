@@ -36,7 +36,7 @@ def inspect(rows):
             require(item["kind"] == ("first" if i == 0 else "map" if change else "rejoin"))
             require(item["map"] == ("gm_flatgrass" if i and change else "gm_construct"))
             for k in ("duration_s", "connect_s", "fps", "actual_hz", "interval_p99_ms", "ticks",
-                      "client_ping_ms", "server_ping_ms", "loss_pct", "distance"):
+                      "client_ping_ms", "server_ping_ms", "loss_pct", "distance", "in_kbs", "out_kbs"):
                 require(math.isfinite(item[k]) and item[k] >= 0)
             require(item["ticks"] > 0 and item["duration_s"] >= 11 and item["connect_s"] > 0)
         for sample in row["host"]:
@@ -65,6 +65,7 @@ def report(rows, dest):
     ]
     values = {}
     simultaneous = []
+    rates = []
     for pair, runs in groups.items():
         name = PAIRS[pair]
         all_sessions = [s for r in runs for s in r["sessions"]]
@@ -74,6 +75,8 @@ def report(rows, dest):
         vals.extend(median(s[k] for s in all_sessions)
                     for k in ("fps", "actual_hz", "interval_p99_ms", "client_ping_ms"))
         table.append("| " + name + " | " + " | ".join(f"{v:.2f}" for v in vals) + " |")
+        rates.append(f"| {name} | " + " | ".join(f"{median(s[k] for s in all_sessions):.2f}"
+                     for k in ("in_kbs", "out_kbs", "server_ping_ms", "loss_pct")) + " |")
         samples = [s for r in runs for s in r["host"]]
         simultaneous.append("| " + name + " | " + " | ".join(
             f"{median(s[k] for s in samples):.1f}" for k in ("client_cpu", "server_cpu", "host_cpu")) + " |")
@@ -100,8 +103,11 @@ def report(rows, dest):
             line += (f" Physics gun drops on the test prop in {sum(s['physgun'] for s in sessions)}/{count}. "
                      f"Colour tool applied in {sum(s['colour'] for s in sessions)}/{count}.")
         table.append(line)
-    table += ["", "Each DarkRP combination ran once with a reconnect. The test covers joining, spawning, movement "
-              "and prop replication in a clean installation. Economy, custom jobs, databases and Workshop packs "
+    role = [s["role_and_wallet"] for r in rows if r["mode"] == "darkrp" for s in r["sessions"]]
+    table += ["", f"The server reported a nonempty job and a wallet consistent with the one-unit "
+              f"affordability check in {sum(role)}/{len(role)} DarkRP sessions. No purchase was made.",
+              "", "Each DarkRP combination ran once with a reconnect. The test covers joining, spawning, movement "
+              "and prop replication in a clean installation. Transactions, custom jobs, databases and Workshop packs "
               "were outside the test.", ""]
     for r in rows:
         a, b = r["sessions"]
@@ -116,6 +122,13 @@ def report(rows, dest):
     table += ["", f"Clean process exits in {sum(r['clean_exit'] for r in rows)}/{len(rows)} pairs. "
               f"Detected errors in game logs: {sum(r['errors'] for r in rows)}. "
               f"Highest sampled server-side packet loss: {max(s['loss_pct'] for s in all_sessions):g}%.", "",
+              "## Server traffic samples", "",
+              "| Client + server | In, KB/s | Out, KB/s | Ping, ms | Loss, % |",
+              "|---|---:|---:|---:|---:|", *rates, "",
+              "These medians use the two Sandbox joins per trial. The game server's `stats` command reports "
+              "the current aggregate rates about eight seconds after the player spawns. The fixture samples "
+              "server-side ping and packet loss one second later. These are point observations on a single "
+              "machine. They cannot establish bandwidth usage for remote players.", "",
               "## Shared CPU and measurement limits", "",
               "| Client + server | Client CPU, % | Server CPU, % | Host CPU, % |",
               "|---|---:|---:|---:|", *simultaneous, "",

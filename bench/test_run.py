@@ -25,6 +25,20 @@ class RunnerTest(unittest.TestCase):
         binary.touch()
         self.options = ["--server", f"clean={self.root}", "--out", str(self.base / "results")]
 
+    def test_shutdown_grace(self):
+        self.assertEqual(run.parse(self.options).shutdown_timeout, 20)
+        opt = run.parse(self.options + ["--shutdown-timeout", "60"])
+        with patch.object(run, "WINDOWS", False), patch.object(run.psutil, "Popen") as factory:
+            proc = factory.return_value
+            proc.poll.return_value = None
+            proc.wait.return_value = 0
+            row = {}
+            self.assertTrue(run.close_server(proc, row, opt.shutdown_timeout))
+            proc.wait.assert_called_once_with(60)
+            proc.wait.side_effect = run.psutil.TimeoutExpired(60)
+            self.assertFalse(run.close_server(proc, row, opt.shutdown_timeout))
+            self.assertTrue(row["shutdown_timeout"])
+
     def test_flags(self):
         opt = run.parse(self.options)
         with patch.object(run.psutil, "Popen") as proc, patch.object(run.socket, "socket"):

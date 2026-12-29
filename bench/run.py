@@ -47,6 +47,7 @@ def parse(arguments=None):
     ap.add_argument("--probe", type=Path, help="Path to the built neutral probe")
     ap.add_argument("--exe", default="srcds_win64.exe" if WINDOWS else "bin/linux64/srcds")
     ap.add_argument("--startup-timeout", type=int, default=90)
+    ap.add_argument("--shutdown-timeout", type=int, default=20, help="Seconds to wait after normal quit")
     ap.add_argument("--continue-on-error", action="store_true")
     args = ap.parse_args(arguments)
     try:
@@ -61,7 +62,7 @@ def parse(arguments=None):
         ap.error("use 2..128 slots and 0..slots bots")
     if not (1 <= args.repeat <= 100 and 1 <= args.seconds <= 7200 and 0 <= args.warmup <= 300
             and 1 <= args.props <= 96 and 1024 <= args.port <= 65535 and 1 <= args.startup_timeout <= 600
-            and 0 <= args.seed < 2**31):
+            and 1 <= args.shutdown_timeout <= 300 and 0 <= args.seed < 2**31):
         ap.error("duration, repetitions, prop count, seed or port out of bounds")
     if not NAME.fullmatch(args.map) or (args.change_map and
                                        (not NAME.fullmatch(args.change_map) or args.map == args.change_map)):
@@ -210,7 +211,7 @@ def launch(root, opt, label="vanilla"):
     return psutil.Popen(cmd, cwd=root, **kwargs)
 
 
-def close_server(proc, row):
+def close_server(proc, row, timeout=20):
     if proc.poll() is not None:
         return False
     if WINDOWS:
@@ -222,7 +223,7 @@ def close_server(proc, row):
         proc.stdin.flush()
         row["quit_delivered"] = True
     try:
-        return proc.wait(20) == 0 and row["quit_delivered"]
+        return proc.wait(timeout) == 0 and row["quit_delivered"]
     except psutil.TimeoutExpired:
         row["shutdown_timeout"] = True
         return False
@@ -322,9 +323,12 @@ def run(opt, root, row):
                 shutil.copyfile(data / "jobs.txt", jobs)
                 analyse_jobs(jobs, row)
         finally:
+            shutdown_started = time.monotonic()
+            row["shutdown_limit_s"] = opt.shutdown_timeout
             try:
-                row["clean_exit"] = close_server(proc, row)
+                row["clean_exit"] = close_server(proc, row, opt.shutdown_timeout)
             finally:
+                row["shutdown_elapsed_s"] = round(time.monotonic() - shutdown_started, 4)
                 if proc.poll() is None:
                     for child in proc.children(recursive=True):
                         try:

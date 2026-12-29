@@ -98,7 +98,7 @@ A synchronous call produces its result immediately. Asynchronous calls can retur
 | `active_bots`, `moving_bots` | Bots given input during the sample and bots observed changing position by at least two units between checks. These are server bots with no real network clients. |
 | `queue_peak`, `queue_end`, `dropped` | Turbo permits in use sampled every 67 ticks and at completion, plus the cumulative rejected job count. Short spikes can fall between samples. |
 
-Negative CSV values denote unavailable counters or unmatched phases. Percentiles use nearest rank. Short runs give unstable tail estimates. A 99.9th percentile with fewer than 1,000 samples is effectively the maximum. The driver rejects non-consecutive tick numbers, missing samples, server Lua errors, wrong modules, invalid bot counts and unclean process exits. It stops on a single interval over two seconds, five consecutive intervals over 100 ms, a sampled RSS above 6 GiB or a timeout. The driver sends a normal console `quit` and treats a forced cleanup after 20 seconds as a failure.
+Negative CSV values denote unavailable counters or unmatched phases. Percentiles use nearest rank. Short runs give unstable tail estimates. A 99.9th percentile with fewer than 1,000 samples is effectively the maximum. The driver rejects non-consecutive tick numbers, missing samples, server Lua errors, wrong modules, invalid bot counts and unclean process exits. It stops on a single interval over two seconds, five consecutive intervals over 100 ms, a sampled RSS above 6 GiB or a timeout. The driver sends a normal console `quit` and treats a forced cleanup after 20 seconds as a failure. Use `--shutdown-timeout` to diagnose slow exits separately. The elapsed shutdown metric starts at the quit request and excludes any forced cleanup. Keep the timeout identical for compared installations.
 
 ## Reproduce the charts
 
@@ -119,3 +119,40 @@ lua bench/test_cancel.lua
 ```
 
 The second command uses a mock completion queue to exercise cancellation, map cleanup and expiry in the server-side Lua driver. The independent C++ tests in [native_tests.cpp](../tests/native_tests.cpp) compare indexed spatial results against a linear scan and exercise pool capacity, restart and shutdown.
+
+## Full Linux game comparison
+
+[The release matrix](../BENCHMARKS.md) uses five independent server directories. Under a parent named `lab`, prepare `vanilla`, `holy`, `turbo`, `safe` and `both`. Put HolyLib 0.8 in holy and both. Install Turbo into turbo, safe and both. Set the safe copy's [profile](../docs/CONFIGURATION.md) to `safe`. Use Balanced defaults for the other two. Install the same DarkRP revision in each copy. Use 20 available logical CPUs numbered 0–19 to match the release plan.
+
+Print the full commands before launching anything.
+
+```sh
+python3 -B bench/suite.py --lab lab --probe gmsv_sstprobe_linux64.dll --out results/full
+```
+
+Append `--execute` to launch the complete series. Use a new output directory each time. The plan fixes bot counts, repetitions, timings and CPU masks. Groups run sequentially. Their outer order can differ from the published campaign. The driver keeps a failed trial and exits with an error after completing the schedule. Review all errors before drawing conclusions. For a different topology, use individual `run.py` commands with valid masks.
+
+Run `python3 -B bench/publish.py --input results/full --output rebuilt` on a matching release setup. The generator requires the recorded game and module versions, trace headers, workload fingerprints and processor layout. It checks that counters, percentile summaries and expected repetitions match the raw trials.
+
+## Two servers sharing a CPU allocation
+
+[Two-instance measurements](../docs/DENSITY.md) use two fresh server processes on a shared Linux affinity mask. This is a separate experiment. Keep other benchmark runs stopped.
+
+Use four independent, disposable SRCDS trees on the same local Linux filesystem. Each needs its own writable `garrysmod` directories, including `lua` and `data`. Use the same game build in all four. Leave two copies unmodified and install the same Turbo release with Balanced defaults into the other two. Build the [Linux probe](#build-the-neutral-probe), install `psutil` and run as an unprivileged account with logical CPUs 0 and 1 available.
+
+```sh
+python3 -B bench/density.py measure --vanilla lab/vanilla lab/vanilla2 --turbo lab/turbo lab/turbo2 --probe gmsv_sstprobe_linux64.dll --out results/density
+```
+
+The two workers use separate loopback ports. Supply `--ports 27971 27981` with different available numbers to override them. The driver launches two copies of the same build behind a start barrier. Each process runs the normal mixed scenario with 64 server bots, a six-second warm-up and 18 seconds of measurements. The lead build alternates across three rounds. Results retain all twelve attempted launches. An error or insufficient overlap returns a nonzero status.
+
+The driver compares the modification times of each fresh pair of `begin.txt` and `end.txt` markers. Each span must agree with the measured server duration within 100 ms. At least 90% of the longer measurement must overlap. The driver records only offsets from the earliest start in each pair. Use a local filesystem with subsecond timestamp precision and no clock adjustments during the test.
+
+```sh
+python3 -B bench/density.py report --input results/density --output rebuilt
+python3 -B bench/test_density.py
+```
+
+The offline report generator targets [the published release experiment](../docs/MEASUREMENTS.md), including its game version, module version, scenario revision and host CPU count. To regenerate the report from the public data, replace the input with `docs/results/density`. Other hosts can still record trials with `measure` and inspect `summary.json` and the per-process traces. Three pairs at one fixed load cannot establish a hosting capacity limit.
+
+Add `--extended` to both commands for the [42-second follow-up](../docs/DENSITY_42.md). Use a new result directory. The first release series had one pair below 90% shared time. Both the measurement and report commands return 1 for that series and retain its data.

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -93,7 +94,12 @@ def valid_pair(rows):
     return common is not None and common >= MIN_OVERLAP * max(r["seconds"] for r in rows)
 
 
+def plan_for(args):
+    return replace(CASE, seconds=42) if getattr(args, "extended", False) else CASE
+
+
 def measure(args):
+    case = plan_for(args)
     require(sys.platform == "linux" and os.geteuid() != 0, "use an unprivileged Linux account")
     import run
 
@@ -105,7 +111,7 @@ def measure(args):
         variant = CASE.variants[i // 2]
         opt = run.parse(["--server", f"{variant}={root}", "--out", str(args.out),
                          "--bots", str(CASE.bots[0]), "--scene", CASE.scene, "--cpus", "0,1",
-                         "--warmup", str(CASE.warmup), "--seconds", str(CASE.seconds),
+                         "--warmup", str(CASE.warmup), "--seconds", str(case.seconds),
                          "--probe", str(args.probe), "--port", str(args.ports[i % 2])])
         options[variant, i % 2 + 1] = (opt, root)
     args.out.mkdir(exist_ok=True, parents=True)
@@ -142,16 +148,23 @@ def paired_metrics(rows):
             max(r["rss_peak_mib"] for r in rows)]
 
 
-def render(pairs):
+def render(pairs, case=CASE):
+    extended = case.seconds != CASE.seconds
+    folder = "results/density-42" if extended else "results/density"
+    option = " --extended" if extended else ""
     lines = [
-        "# Two servers on the same CPU allocation", "",
+        f"# Two servers on the same CPU allocation · {case.seconds} s", "",
+        ("The first series had a delayed startup. This follow-up keeps every other setting "
+         "and extends both measurement windows. [Initial results](DENSITY.md)."
+         if extended else "The release campaign recorded a delayed start in the last pair of this series. "
+         "The [longer repeat](DENSITY_42.md) keeps both sets of results separate."), "",
         "Each pair ran two independent Linux SRCDS processes on the **same two logical CPUs** "
         "(0 and 1). They shared the WSL2 guest described in [Benchmarks](../BENCHMARKS.md). "
         "Both ran Vanilla or both ran Turbo on Balanced settings, with one worker per Turbo server. "
         "The operating system could schedule other work on the same CPUs.", "",
         "Each process used Sandbox on `gm_construct`, 64 server bots, 48 moving drums and 16 GLua "
         "query batches per tick. A neutral probe measured the game thread. "
-        "The [mixed scene](../bench/README.md#workloads) used a six-second warm-up and an 18-second "
+        f"The [mixed scene](../bench/README.md#workloads) used six seconds of warm-up and a {case.seconds} s "
         "measurement per server. Each pair used fresh processes. Three rounds alternated which build ran first.", "",
         "## Pair results", "",
         "| Pair | Round | Servers | Shared time (s) | Trial checks |",
@@ -218,24 +231,25 @@ def render(pairs):
             else:
                 lines.append(start + f" — | — | — | — | — | — | Error (`{row['error']}`) |")
     lines += [
-        "", "[Summary](results/density/summary.json) · [Per-tick and host measurements](results/density)", "",
+        "", f"[Summary]({folder}/summary.json) · [Per-tick and host measurements]({folder})", "",
         "## Repeat the experiment", "",
         "Prepare four separate installations using the [benchmark guide](../bench/README.md). "
         "Use an unprivileged Linux account and two free loopback ports. "
         "The report generator targets the [recorded release environment](MEASUREMENTS.md).", "",
         "```sh",
         "python3 -B bench/density.py measure --vanilla lab/vanilla lab/vanilla2 --turbo lab/turbo lab/turbo2 "
-        "--probe gmsv_sstprobe_linux64.dll --out results/density",
-        "python3 -B bench/density.py report --input results/density --output rebuilt",
+        f"--probe gmsv_sstprobe_linux64.dll --out {folder}{option}",
+        f"python3 -B bench/density.py report --input {folder} --output rebuilt{option}",
         "```", "",
-        "To audit the published data offline, use `--input docs/results/density`. The report generator "
+        f"To audit the published data offline, use `--input docs/{folder}{option}`. The report generator "
         "verifies the plan, replays timing and process statistics from the traces and checks the release "
-        "versions before writing the report.", "",
+        "versions before writing the report. The command returns 1 after writing if a pair failed the overlap check.", "",
     ]
     return "\n".join(lines)
 
 
 def report(args):
+    case = plan_for(args)
     records = json.loads((args.input / "summary.json").read_text(encoding="utf-8-sig"))
     plan = list(schedule())
     require(isinstance(records, list) and len(records) == 2 * len(plan), "incomplete pair log")
@@ -243,18 +257,19 @@ def report(args):
     for i, expected in enumerate(plan):
         pair = []
         for spec, raw in zip(expected, records[2*i:2*i+2]):
-            row = validate(args.input, CASE, spec, raw, files)
+            row = validate(args.input, case, spec, raw, files)
             if row["status"] == "ok":
                 row["begin_s"], row["end_s"] = number(raw["begin_s"]), number(raw["end_s"])
             pair.append(row)
         pairs.append(pair)
     files["summary.json"] = encode([row for pair in pairs for row in pair], indent=2)
-    content = render(pairs).encode("utf-8")
-    folder = args.output / "results/density"
+    content = render(pairs, case).encode("utf-8")
+    extended = case.seconds != CASE.seconds
+    folder = args.output / ("results/density-42" if extended else "results/density")
     folder.mkdir(parents=True, exist_ok=True)
     for filename, data in files.items():
         (folder / filename).write_bytes(data)
-    (args.output / "DENSITY.md").write_bytes(content)
+    (args.output / ("DENSITY_42.md" if extended else "DENSITY.md")).write_bytes(content)
     count = sum(valid_pair(rows) for rows in pairs)
     print(f"{count}/{len(pairs)} pairs with comparable windows")
     return int(count != len(pairs))
@@ -272,6 +287,8 @@ def main():
     offline = sub.add_parser("report", help="Rebuild the release report and sanitized traces")
     offline.add_argument("--input", type=Path, required=True)
     offline.add_argument("--output", type=Path, required=True)
+    for command in (live, offline):
+        command.add_argument("--extended", action="store_true", help="Use a 42-second measurement window")
     args = parser.parse_args()
     try:
         return measure(args) if args.command == "measure" else report(args)
