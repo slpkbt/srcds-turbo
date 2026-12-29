@@ -212,7 +212,8 @@ function diagnostics(stats) {
     const count = key === "workers" && value && finite(stats.worker_count) ? " · " + stats.worker_count : "";
     return field(key, t(flag) + count, "", "flag " + flag);
   }));
-  const counters = ["queue", "completed", "dropped", "work_ms", "hits", "misses", "cpu_avg_ms", "overhead_us", "export_us"];
+  const counters = ["queue", "completed", "dropped", "work_ms", "hits", "misses", "cpu_avg_ms", "overhead_us", "export_us",
+    "snapshots", "write_ms", "write_errors", "skipped_exports"];
   const active = counters.filter(k => finite(stats[k]));
   byId("worker-detail").hidden = !active.length;
   byId("worker-extra").replaceChildren(...active.map(k =>

@@ -91,6 +91,8 @@ function api.Cancel(job)
 end
 local function deliver()
     for _=1,4 do
+        -- A previous callback may have reloaded the autorun and started a new pool.
+        if retired then return end
         local job,result,latency,compute=native.poll()
         if not job then break end
         local p=pending[job]
@@ -141,6 +143,7 @@ local function tick()
     if not compat and _HOLYLIB then coexist() end
     if next(pending) then deliver()
     elseif api.draining then deliver() api.draining=native.stats().queue>0 end
+    if retired then return end
     local now=SysTime()
     if now>=nextUpdate then
         nextUpdate=now+1
