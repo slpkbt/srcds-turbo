@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 260" role="img" aria-labelledby="title">
+  <title id="title">SRCDS Turbo for Garry’s Mod Dedicated Server</title>
+  <defs>
+    <path id="rack" d="M132 0H20L0 26h112Z"/>
+    <g id="column">
+      <use href="#rack"/>
+      <use href="#rack" y="38"/>
+      <use href="#rack" y="76"/>
+      <use href="#rack" y="114"/>
+      <use href="#rack" y="152"/>
+      <use href="#rack" y="190"/>
+      <use href="#rack" y="228"/>
+      <use href="#rack" y="266"/>
+    </g>
+  </defs>
+  <rect width="1280" height="260" fill="#101721"/>
+  <g transform="translate(66 54) scale(2)">
+  <g fill="#73ebc9" transform="translate(11 8) skewX(-14)">
+    <path d="M12 0h31v10H14l-3 3v6h21l8 8v13l-8 8H0V38h28l2-2v-7H8l-8-8V11z"/>
+    <path fill="#f0f5fc" d="M48 0h41v10H73v38H61V10H48z"/>
+    <path fill="#7bcaff" d="M0 54h40v4H0zM46 54h27v4H46z"/>
+  </g>
+  </g>
+  <path stroke="#304251" stroke-width="2" d="M304 64v132"/>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="360" y="139" fill="#f0f5fc" font-size="86" font-weight="700" letter-spacing="-2">SRCDS <tspan fill="#73ebc9">Turbo</tspan></text>
+    <text x="364" y="191" fill="#b7cada" font-size="30">Garry’s Mod Dedicated Server</text>
+  </g>
+  <g transform="translate(870 -14) skewX(-24)">
+    <use href="#column" x="128" fill="#172532"/>
+    <use href="#column" x="270" fill="#1d3444"/>
+    <use href="#column" x="412" fill="#255160"/>
+    <use href="#rack" x="128" y="190" fill="#326a7d"/>
+    <use href="#rack" x="270" y="152" fill="#50bea9"/>
+    <use href="#rack" x="412" y="114" fill="#73ebc9"/>
+  </g>
+</svg>

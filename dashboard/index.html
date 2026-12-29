@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SRCDS Turbo</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/locale.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="#monitor"><img src="/mark.svg" width="48" height="36" alt="">SRCDS Turbo</a>
+      <nav>
+        <a href="#monitor" data-t="monitor"></a>
+        <a href="#benchmarks" data-t="benchmarks"></a>
+      </nav>
+      <div class="languages">
+        <button type="button" lang="en" aria-label="English" data-lang="en">EN</button>
+        <button type="button" lang="ru" aria-label="Русский" data-lang="ru">RU</button>
+      </div>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to open the monitor. Для работы монитора включите JavaScript.</noscript>
+  <main class="wrap" id="monitor">
+    <div class="topline">
+      <div class="identity">
+        <h1 id="map">SRCDS Turbo</h1>
+        <span id="mode"></span><span id="profile"></span>
+      </div>
+      <div class="controls">
+        <span id="state" role="status"></span><time id="stamp"></time>
+        <button id="pause" type="button" disabled>
+          <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+            <path id="play-icon" d="M4 2v14l11-7Z" fill="currentColor"/>
+            <path id="pause-icon" d="M4 2h3v14H4Zm7 0h3v14h-3Z" fill="currentColor"/>
+          </svg>
+          <span></span>
+        </button>
+      </div>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+    <div class="layout" id="contents" hidden>
+      <div class="main">
+        <dl id="summary"></dl>
+        <section class="timeline">
+          <div class="line">
+            <select id="scope"><option value="duration"></option><option value="rate"></option></select>
+            <div id="windows">
+              <button type="button" data-window="60"></button>
+              <button type="button" data-window="300"></button>
+              <button type="button" data-window="900"></button>
+            </div>
+          </div>
+          <div class="line" id="plot-meta">
+            <div id="legend"></div><time id="readout"></time>
+          </div>
+          <div id="graph" role="slider" tabindex="0" aria-describedby="history-help" aria-valuemin="0">
+            <svg id="chart" aria-hidden="true"></svg>
+          </div>
+          <p class="muted" id="history-help"></p>
+        </section>
+        <section id="system">
+          <h2 data-t="resources"></h2>
+          <dl id="process"></dl>
+          <p class="muted" id="host-caption"></p>
+          <div id="cores"></div>
+        </section>
+        <section>
+          <div class="line"><h2 data-t="addons"></h2><span class="muted" id="prof-window"></span></div>
+          <p class="muted" id="prof-info"></p>
+          <div id="top-addons"></div>
+        </section>
+      </div>
+      <aside>
+        <section>
+          <div class="line"><h2 data-t="modules"></h2><span id="version"></span></div>
+          <dl id="modules"></dl>
+          <details id="worker-detail">
+            <summary data-t="workerStats"></summary>
+            <dl id="worker-extra"></dl>
+          </details>
+        </section>
+        <section>
+          <div class="line"><h2>PhysicsGuard</h2><span id="guard"></span></div>
+          <dl id="physics"></dl>
+          <details id="guard-detail">
+            <summary data-t="details"></summary>
+            <dl id="physics-extra"></dl>
+          </details>
+        </section>
+        <section>
+          <h2 data-t="events"></h2>
+          <ol id="events"></ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <main class="wrap" id="benchmarks" hidden>
+    <div class="topline">
+      <h1 data-t="benchmarks"></h1>
+      <button id="refresh" type="button" data-t="refresh"></button>
+    </div>
+    <p id="result-info"></p>
+    <div id="results" hidden>
+      <div id="filterbar">
+        <label><span data-t="variant"></span><select id="variant"></select></label>
+        <label><span data-t="scene"></span><select id="scene"></select></label>
+        <label><span data-t="bots"></span><select id="bots"></select></label>
+        <span class="muted" id="count"></span>
+      </div>
+      <p class="muted" id="scroll-hint" data-t="scrollHint"></p>
+      <div id="runs" class="scroll" tabindex="0" role="region" aria-describedby="scroll-hint"></div>
+      <div class="line" id="page">
+        <button type="button" id="prev" data-t="prev"></button>
+        <span id="range"></span>
+        <button type="button" id="next" data-t="next"></button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

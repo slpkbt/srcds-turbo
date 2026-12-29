@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 88" role="img" aria-labelledby="title">
+  <title id="title">SRCDS Turbo</title>
+  <rect width="116" height="88" rx="15" fill="#101721"/>
+  <g transform="translate(10 7)">
+  <g fill="#73ebc9" transform="translate(11 8) skewX(-14)">
+    <path d="M12 0h31v10H14l-3 3v6h21l8 8v13l-8 8H0V38h28l2-2v-7H8l-8-8V11z"/>
+    <path fill="#f0f5fc" d="M48 0h41v10H73v38H61V10H48z"/>
+    <path fill="#7bcaff" d="M0 54h40v4H0zM46 54h27v4H46z"/>
+  </g>
+  </g>
+</svg>
