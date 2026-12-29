@@ -144,7 +144,7 @@ def chart(title, unit, note, conditions, values, axis, axis_labels, failed=0, re
                       draw(924, y + 5, f"{short(median(a))} {unit}", "value", "end")]
     else:
         width = 875.0
-        left, right, top, bottom = 152, 890, 145, 355
+        left, right, top, bottom = 172, 890, 145, 355
         scale = 10 ** floor(log10((maximum or 1) / 4))
         step = next(m * scale for m in (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if 4 * m * scale >= maximum)
         upper = step * 4
