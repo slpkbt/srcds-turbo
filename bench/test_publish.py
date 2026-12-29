@@ -56,7 +56,10 @@ class PublicationTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(scenario.encode()).hexdigest()[:12], p.REVISION)
         self.assertEqual(hashlib.sha256(jobs.encode()).hexdigest()[:12], p.JOB_REVISION)
         self.assertEqual((here.parent / "VERSION").read_text().strip(), p.RELEASE)
+        self.assertEqual(len(p.CASES), 19)
         self.assertEqual(len(list(p.CASES["matrix"].launches())), 33)
+        self.assertEqual(p.CASES["capacity"], p.Case((80, 100), 18, 5, 5))
+        self.assertEqual(len(list(p.CASES["capacity"].launches())), 30)
         launches = list(p.CASES["boundary"].launches())
         self.assertEqual([r["variant"] for r in launches[::3]],
                          ["vanilla", "holy_nofs", "turbo", "vanilla", "holy_nofs"])
@@ -118,6 +121,39 @@ class PublicationTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 p.validate(self.root, case, expected, {**row, **bad}, {})
 
+    def test_capacity_is_strict_at_each_load(self):
+        results = {}
+        for name in ("matrix", "capacity", "boundary"):
+            results[name] = [dict(r, status="ok", clean_exit=True, shutdown_hook=True, target_hz=66.66667,
+                                  actual_hz=66.66, thread_p99_ms=5, interval_max_ms=18, over_250ms=0,
+                                  moving_bots=r["bots"], active_bots=r["bots"])
+                             for r in p.CASES[name].launches()]
+        for row in results["boundary"] + results["capacity"]:
+            if row["round"] == 3:
+                if row["variant"] == "holy_nofs" and row["bots"] == 128:
+                    row["moving_bots"] = 126
+                if row["variant"] == "turbo" and row["bots"] > 80:
+                    row["status"] = "error"
+                if row["variant"] == "vanilla" and row["bots"] == 80:
+                    row["thread_p99_ms"] = 16
+        files = {}
+        table = "\n".join(p.capacity(results, files))
+        svg = files["assets/bench/capacity/confirmed.svg"].decode()
+        self.assertIn("80/100 bots × 18 s", svg)
+        self.assertIn("128 bots × 30 s", svg)
+        self.assertIn("HolyLib (FS off), highest passing load: 100 bots", svg)
+        self.assertIn("SRCDS Turbo, highest passing load: 80 bots", svg)
+        self.assertIn("Vanilla, highest passing load: 128 bots", svg)
+        self.assertIn("| 80 | Vanilla | 80 | 66.660 | 16.000 | 18.000 | Unconfirmed |", table)
+        self.assertIn("| 128 | HolyLib (FS off) | 126 | 66.660 | 5.000 | 18.000 | Unconfirmed |", table)
+        for row in results["capacity"] + results["boundary"]:
+            row["moving_bots"] = 0
+        files = {}
+        table = "\n".join(p.capacity(results, files))
+        self.assertFalse(files)
+        self.assertIn("No tested load passed", table)
+        self.assertEqual(table.count("Unconfirmed"), 9)
+
     def test_rebuild_filters_fields_and_keeps_failures(self):
         source, first, second = (self.root / key for key in ("input", "first", "second"))
         for name, case in p.CASES.items():
@@ -126,8 +162,12 @@ class PublicationTest(unittest.TestCase):
             attempts = []
             for launch in case.launches():
                 ok = name == "boundary" and not (launch["variant"] == "turbo" and launch["round"] == 5)
-                if ok or name in ("scale1", "scale20") or (name == "matrix" and launch["bots"] == 128):
-                    attempts.append(record(folder, case, launch, cost=5 if name == "matrix" else 1))
+                if ok or name in ("scale1", "scale20", "capacity") or (name == "matrix" and launch["bots"] == 128):
+                    cost = {"matrix": 5, "capacity": 3}.get(name, 1)
+                    row = record(folder, case, launch, cost=cost)
+                    if name == "boundary" and launch["variant"] == "holy_nofs" and launch["round"] == 2:
+                        row["moving_bots"] = 126
+                    attempts.append(row)
                 else:
                     attempts.append(dict(launch, status="error", error="private", path="private"))
             (folder / "summary.json").write_bytes(p.encode(attempts))
@@ -139,12 +179,17 @@ class PublicationTest(unittest.TestCase):
         self.assertIn("4/5", report)
         self.assertIn("failed with `other`", report)
         self.assertIn("Unconfirmed", report)
-        self.assertIn("Passed at 128 bots", report)
+        self.assertIn("126 of 128 bots moved", report)
+        self.assertIn("| 128 | Vanilla | 128 | 66.667 | 1.000 | 15.000 | Passed |", report)
         for path in re.findall(r"\]\(((?:results|assets)/[^)]+)\)", report):
             self.assertTrue((first / path).exists(), path)
         matrix = (first / "assets/bench/matrix/thread-avg-ms.svg").read_text(encoding="utf-8")
+        capacity = (first / "assets/bench/capacity/thread-avg-ms.svg").read_text(encoding="utf-8")
         boundary = (first / "assets/bench/boundary/thread-avg-ms.svg").read_text(encoding="utf-8")
+        self.assertFalse((first / "assets/bench/boundary/confirmed.svg").exists())
         self.assertIn("5.05 ms", matrix)
+        self.assertIn("3.07 ms", capacity)
+        self.assertNotIn("3.07 ms", boundary)
         self.assertIn("1.09 ms", boundary)
         self.assertNotIn("5.05 ms", boundary)
         for path in first.rglob("*"):

@@ -55,6 +55,7 @@ class Case:
 
 CASES = {
     "matrix": Case(LOADS, 12, 4, 1),
+    "capacity": Case((80, 100), 18, 5, 5),
     "boundary": Case((128,), 30, 7, 5),
     "mixed": Case((64,), 20, 5, 5, "mixed"),
     "darkrp": Case((96,), 16, 5, 5, mode="darkrp"),
@@ -287,9 +288,12 @@ SECTIONS = {
     "matrix": ("Sandbox bot sweep",
                "One launch per build at each load. The cadence check identifies candidates for repeat testing.",
                "thread_avg_ms actual_hz thread_p99_ms interval_p99_ms thread_pct rss_peak_mib load"),
+    "capacity": ("Sandbox at 80 and 100 bots",
+                 "These repeated measurements test two loads below the slot limit.",
+                 "thread_avg_ms thread_p99_ms actual_hz"),
     "boundary": ("Sandbox at the slot limit",
                  "These longer runs test the full criterion at 128 bots. Loads above 128 were untested.",
-                 "confirmed thread_p99_ms thread_avg_ms startup_s"),
+                 "thread_p99_ms thread_avg_ms startup_s"),
     "mixed": ("Mixed load",
               "Each tick combines 48 physics fixtures with 16 batches of GLua queries.",
               "thread_avg_ms physics_avg_ms lua_work_avg_ms"),
@@ -351,10 +355,9 @@ def plot(group, metric, case, rows):
         parts.append(case.scene + (" · 48 props" if case.scene in ("physics", "mixed") else ""))
     parts += [f"{case.seconds} s", f"{case.warmup} s warm-up", f"{valid[0]['target_hz']:.2f} Hz target",
               f"{case.bots[0]} bots" if scaling else f"{case.cpus} vCPUs"]
-    capacity = metric in ("load", "confirmed")
-    if capacity:
-        values = charts.cadence(rows, strict=metric == "confirmed")
-        labels, axis = {0: ""}, ""
+    if metric == "load":
+        values = charts.cadence(rows)
+        labels, axis = {0: "highest passing load"}, ""
     else:
         values, labels = defaultdict(list), {}
         axis = "Logical CPUs" if scaling else "Bots"
@@ -365,7 +368,7 @@ def plot(group, metric, case, rows):
                 values[variant, x].append(row[metric] * factor)
                 labels[x] = str(x)
     return charts.chart(title, unit, note, " · ".join(parts), values, axis, labels,
-                        len(rows) - len(valid), not capacity)
+                        len(rows) - len(valid), metric != "load")
 
 
 def values(rows, key, build=None):
@@ -442,17 +445,51 @@ def observations(group, case, rows):
     return lines + [""]
 
 
-def capacity(rows):
-    lines = ["| Build | Lowest Hz | Highest P99 CPU, ms | Longest interval, ms | Full check |",
-             "|---|---:|---:|---:|---|"]
+def capacity(results, files):
+    """Compare pass decisions across windows without pooling their timings."""
+    lines = [
+        "## Highest confirmed Sandbox load", "",
+        "Each build had five launches at each load. Runs with 80 or 100 bots used 5 s of warm-up and 18 s of "
+        "measurement. At 128 bots those windows were 7 s and 30 s. The single-launch sweep contributes no trials "
+        "to this check. Each bar shows the highest tested count that passed all five times.", "",
+        "For each bot, at least one pair of consecutive position samples must differ by two units or more. "
+        "Spawn collisions or the paths bots take can affect this check. "
+        "Differences in confirmed counts alone cannot establish CPU headroom. "
+        "A pass at a higher load does not imply a pass at all lower loads.", "",
+    ]
+    rows = results["capacity"] + results["boundary"]
     confirmed = charts.cadence(rows, strict=True)
-    for variant in STANDARD:
-        cells = []
-        for key, fn in (("actual_hz", min), ("thread_p99_ms", max), ("interval_max_ms", max)):
-            data = values(rows, key, variant)
-            cells.append(f"{fn(data):.3f}" if data else "—")
-        verdict = "Passed at 128 bots" if (variant, 0) in confirmed else "Unconfirmed"
-        lines.append(f"| {NAMES[variant]} | " + " | ".join(cells) + f" | {verdict} |")
+    missing = [NAMES[v] for v in STANDARD if (v, 0) not in confirmed]
+    if confirmed:
+        title, unit, _, _ = charts.METRICS["confirmed"]
+        note = ("Five runs per load. No passing load for " + ", ".join(missing) + "." if missing else
+                "Five runs per load. Every bot must move. Spawn collisions can affect this check.")
+        svg = charts.chart(title, unit, note,
+                           "Linux (WSL2) · Sandbox · gm_construct · 20 vCPUs · 66.67 Hz · 80/100 bots × 18 s · 128 bots × 30 s",
+                           confirmed, "", {0: "highest passing load"},
+                           sum(r["status"] == "error" for r in rows), repeats=False)
+        path = "assets/bench/capacity/confirmed.svg"
+        files[path] = svg.encode("utf-8")
+        lines += [f"![{title}]({path})", ""]
+    if missing:
+        lines += ["No tested load passed the full check for " + ", ".join(missing) + ".", ""]
+    lines += [
+        "The extremes below cover completed launches. A failed launch disqualifies the whole setting. "
+        "The following sections list individual exceptions.", "",
+        "| Bots | Build | Min. moved | Lowest Hz | Highest P99 CPU, ms | Longest interval, ms | Full check |",
+        "|---:|---|---:|---:|---:|---:|---|",
+    ]
+    for bots in CASES["capacity"].bots + CASES["boundary"].bots:
+        trials = [r for r in rows if r["bots"] == bots]
+        passed = charts.cadence(trials, strict=True)
+        for variant in STANDARD:
+            cells = []
+            for key, fn, places in (("moving_bots", min, 0), ("actual_hz", min, 3),
+                                    ("thread_p99_ms", max, 3), ("interval_max_ms", max, 3)):
+                data = values(trials, key, variant)
+                cells.append(f"{fn(data):.{places}f}" if data else "—")
+            verdict = "Passed" if (variant, 0) in passed else "Unconfirmed"
+            lines.append(f"| {bots} | {NAMES[variant]} | " + " | ".join(cells) + f" | {verdict} |")
     return lines + [""]
 
 
@@ -478,15 +515,13 @@ def section(group, results, files):
     lines = [f"{heading} {title}", "", note, "",
              f"Warm-up {case.warmup} s · Measurement {case.seconds} s · "
              f"{case.repeat} launch{'es' if case.repeat > 1 else ''} per build and setting", ""]
-    if group == "boundary":
-        lines += capacity(rows)
     if group == "overhead":
         lines += overhead(rows)
     links = []
     for metric in metrics.split():
         svg = plot(group, metric, case, rows)
         if not svg:
-            if metric in ("confirmed", "load"):
+            if metric == "load":
                 lines += ["No bot count passed this check.", ""]
             continue
         prefix = "scaling-" if group == "scaling" else ""
@@ -548,7 +583,7 @@ def report(results, files):
         "It contributes no timings to medians or ranges.",
         "- **Median and range** describe separate launches. The second line in a cell and the chart whiskers "
         "give the observed minimum and maximum. A single result has no range. A dash means no measurement. "
-        "The 12 s sweep and 30 s confirmation series remain separate.",
+        "The 12 s sweep, 18 s repeats and 30 s repeats remain separate.",
         "- **Mean CPU** and **P99 CPU** use the calling thread’s CPU clock between Tick callbacks. "
         "**P99 interval** uses elapsed wall time, including waits. Each launch uses nearest-rank P99. "
         "Rate equals the count of intervals divided by their total duration in seconds.",
@@ -566,6 +601,8 @@ def report(results, files):
         "unless marked P99. The [harness guide](../bench/README.md) documents the timing boundaries and counters.", "",
     ]
     for group in SECTIONS:
+        if group == "capacity":
+            lines += capacity(results, files)
         if group == "spatial":
             lines += [
                 "## Opt-in addon workloads", "",
