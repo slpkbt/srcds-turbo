@@ -66,6 +66,7 @@ jobs:
           python -m pip install psutil cryptography lupa
           python -B bench/test_run.py
           python -B bench/test_publish.py
+          python -B bench/test_density.py
           python -B tests/test_manage.py
           python -B dashboard/test_monitor.py
           python -B tests/guard_profiler_luajit.py

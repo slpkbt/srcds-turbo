@@ -28,7 +28,9 @@ class InstallerTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.base = Path(temp.name)
+        # Windows runners can expose TEMP using a short name or directory alias.
+        # The CLI resolves both SOURCE and the server before checking children.
+        self.base = Path(temp.name).resolve()
         self.source, self.server = self.base / "source", self.base / "server"
         self.gmod = self.server / "garrysmod"
         self.gmod.mkdir(parents=True)
