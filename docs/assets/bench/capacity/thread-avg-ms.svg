@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="565" viewBox="0 0 960 565" role="img" aria-labelledby="title desc">
+<title id="title">Game thread CPU time per tick</title><desc id="desc">Linux (WSL2) · Sandbox · gm_construct · 18 s · 5 s warm-up · 66.67 Hz target · 20 vCPUs. Vanilla, 80: 2.399 ms. HolyLib (FS off), 80: 2.422 ms. SRCDS Turbo, 80: 2.405 ms. Vanilla, 100: 2.95 ms. HolyLib (FS off), 100: 3.052 ms. SRCDS Turbo, 100: 2.928 ms</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="563" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">Game thread CPU time per tick</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">ms</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Linux (WSL2) · Sandbox · gm_construct · 18 s · 5 s warm-up · 66.67 Hz target · 20 vCPUs</text>
+<text x="34.0" y="541.0" class="mute note" text-anchor="start">CPU time excludes sleep. Windows accounting is coarse.</text>
+<text x="924.0" y="541.0" class="mute note" text-anchor="end">Median and range · n = 5 per point</text>
+<path d="M172 355.0H890" class="grid"/>
+<text x="158.0" y="360.0" class="mute" text-anchor="end">0</text>
+<path d="M172 302.5H890" class="grid"/>
+<text x="158.0" y="307.5" class="mute" text-anchor="end">0.8</text>
+<path d="M172 250.0H890" class="grid"/>
+<text x="158.0" y="255.0" class="mute" text-anchor="end">1.6</text>
+<path d="M172 197.5H890" class="grid"/>
+<text x="158.0" y="202.5" class="mute" text-anchor="end">2.4</text>
+<path d="M172 145.0H890" class="grid"/>
+<text x="158.0" y="150.0" class="mute" text-anchor="end">3.2</text>
+<text x="172.0" y="380.0" class="mute" text-anchor="middle">80</text>
+<text x="890.0" y="380.0" class="mute" text-anchor="middle">100</text>
+<text x="34.0" y="380.0" class="mute" text-anchor="start">Bots</text>
+<path class="grid" d="M34 396H924"/>
+<text x="34.0" y="420.0" class="mute note" text-anchor="start">Median</text>
+<text x="924.0" y="420.0" class="mute note" text-anchor="end">ms</text>
+<g class="c0"><circle cx="43.0" cy="108.0" r="5.2" class="dot"><title>vanilla</title></circle></g>
+<text x="58.0" y="113.0" class="value" text-anchor="start">Vanilla</text>
+<text x="34.0" y="444.0" class="note" text-anchor="start">Vanilla</text>
+<text x="172.0" y="444.0" class="value note" text-anchor="middle">2.399</text>
+<path class="c0 frame" opacity=".58" d="M172.0 191.6V200.7"/>
+<g class="c0"><circle cx="172.0" cy="197.5" r="5.2" class="dot"><title>Vanilla · 2.399 ms (2.352–2.491)</title></circle></g>
+<text x="890.0" y="444.0" class="value note" text-anchor="middle">2.95</text>
+<path class="c0 frame" d="M172.0 197.5L890.0 161.4"/>
+<path class="c0 frame" opacity=".58" d="M890.0 157.5V166.4"/>
+<g class="c0"><circle cx="890.0" cy="161.4" r="5.2" class="dot"><title>Vanilla · 2.95 ms (2.873–3.009)</title></circle></g>
+<g class="c1"><path class="dot" d="M253.0 102.0l6 6-6 6-6-6Z"><title>holy_nofs</title></path></g>
+<text x="268.0" y="113.0" class="value" text-anchor="start">HolyLib (FS off)</text>
+<text x="34.0" y="467.0" class="note" text-anchor="start">HolyLib (FS off)</text>
+<text x="172.0" y="467.0" class="value note" text-anchor="middle">2.422</text>
+<path class="c1 frame" opacity=".58" d="M172.0 192.2V196.5"/>
+<g class="c1"><path class="dot" d="M172.0 190.1l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 2.422 ms (2.416–2.481)</title></path></g>
+<text x="890.0" y="467.0" class="value note" text-anchor="middle">3.052</text>
+<path class="c1 frame" d="M172.0 196.1L890.0 154.7"/>
+<path class="c1 frame" opacity=".58" d="M890.0 151.1V157.4"/>
+<g class="c1"><path class="dot" d="M890.0 148.7l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 3.052 ms (3.011–3.107)</title></path></g>
+<g class="c2"><rect class="dot" x="458.0" y="103.0" width="10" height="10" rx="1"><title>turbo</title></rect></g>
+<text x="478.0" y="113.0" class="value" text-anchor="start">SRCDS Turbo</text>
+<text x="34.0" y="490.0" class="note" text-anchor="start">SRCDS Turbo</text>
+<text x="172.0" y="490.0" class="value note" text-anchor="middle">2.405</text>
+<path class="c2 frame" opacity=".58" d="M172.0 194.5V199.7"/>
+<g class="c2"><rect class="dot" x="167.0" y="192.2" width="10" height="10" rx="1"><title>SRCDS Turbo · 2.405 ms (2.366–2.446)</title></rect></g>
+<text x="890.0" y="490.0" class="value note" text-anchor="middle">2.928</text>
+<path class="c2 frame" d="M172.0 197.2L890.0 162.9"/>
+<path class="c2 frame" opacity=".58" d="M890.0 162.0V163.8"/>
+<g class="c2"><rect class="dot" x="885.0" y="157.9" width="10" height="10" rx="1"><title>SRCDS Turbo · 2.928 ms (2.913–2.94)</title></rect></g>
+</svg>

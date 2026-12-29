@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="542" viewBox="0 0 960 542" role="img" aria-labelledby="title desc">
+<title id="title">Native spatial job throughput</title><desc id="desc">Linux · 20 logical CPUs available · 4,096 points × 1,024 spheres per job. Direct, Direct: 1613.76 jobs/s. Pool, 1: 1668.91 jobs/s. Pool, 2: 3373.52 jobs/s. Pool, 4: 6730.77 jobs/s. Pool, 6: 10018.6 jobs/s. Pool, 8: 12106.4 jobs/s</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="540" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">Native spatial job throughput</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">jobs/s</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Linux · 20 logical CPUs available · 4,096 points × 1,024 spheres per job</text>
+<text x="34.0" y="518.0" class="mute note" text-anchor="start">Includes input copies, queueing and result verification.</text>
+<text x="924.0" y="518.0" class="mute note" text-anchor="end">Median and range · n = 5 per point</text>
+<path d="M172 355.0H890" class="grid"/>
+<text x="158.0" y="360.0" class="mute" text-anchor="end">0</text>
+<path d="M172 302.5H890" class="grid"/>
+<text x="158.0" y="307.5" class="mute" text-anchor="end">4000</text>
+<path d="M172 250.0H890" class="grid"/>
+<text x="158.0" y="255.0" class="mute" text-anchor="end">8000</text>
+<path d="M172 197.5H890" class="grid"/>
+<text x="158.0" y="202.5" class="mute" text-anchor="end">12000</text>
+<path d="M172 145.0H890" class="grid"/>
+<text x="158.0" y="150.0" class="mute" text-anchor="end">16000</text>
+<text x="172.0" y="380.0" class="mute" text-anchor="middle">Direct</text>
+<text x="315.6" y="380.0" class="mute" text-anchor="middle">1</text>
+<text x="459.2" y="380.0" class="mute" text-anchor="middle">2</text>
+<text x="602.8" y="380.0" class="mute" text-anchor="middle">4</text>
+<text x="746.4" y="380.0" class="mute" text-anchor="middle">6</text>
+<text x="890.0" y="380.0" class="mute" text-anchor="middle">8</text>
+<text x="34.0" y="380.0" class="mute" text-anchor="start">Workers</text>
+<path class="grid" d="M34 396H924"/>
+<text x="34.0" y="420.0" class="mute note" text-anchor="start">Median</text>
+<text x="924.0" y="420.0" class="mute note" text-anchor="end">jobs/s</text>
+<g class="c3"><circle cx="43.0" cy="108.0" r="5.2" class="dot"><title>Direct</title></circle></g>
+<text x="58.0" y="113.0" class="value" text-anchor="start">Direct</text>
+<text x="34.0" y="444.0" class="note" text-anchor="start">Direct</text>
+<text x="172.0" y="444.0" class="value note" text-anchor="middle">1613.76</text>
+<path class="c3 frame" opacity=".58" d="M172.0 333.7V333.9"/>
+<g class="c3"><circle cx="172.0" cy="333.8" r="5.2" class="dot"><title>Direct · 1613.76 jobs/s (1610.39–1623.01)</title></circle></g>
+<text x="315.6" y="444.0" class="note mute" text-anchor="middle">–</text>
+<text x="459.2" y="444.0" class="note mute" text-anchor="middle">–</text>
+<text x="602.8" y="444.0" class="note mute" text-anchor="middle">–</text>
+<text x="746.4" y="444.0" class="note mute" text-anchor="middle">–</text>
+<text x="890.0" y="444.0" class="note mute" text-anchor="middle">–</text>
+<g class="c4"><circle cx="253.0" cy="108.0" r="5.2" class="dot"><title>Pool</title></circle></g>
+<text x="268.0" y="113.0" class="value" text-anchor="start">Pool</text>
+<text x="34.0" y="467.0" class="note" text-anchor="start">Pool</text>
+<text x="172.0" y="467.0" class="note mute" text-anchor="middle">–</text>
+<text x="315.6" y="467.0" class="value note" text-anchor="middle">1668.91</text>
+<path class="c4 frame" opacity=".58" d="M315.6 333.0V333.2"/>
+<g class="c4"><circle cx="315.6" cy="333.1" r="5.2" class="dot"><title>Pool · 1668.91 jobs/s (1662.27–1673.19)</title></circle></g>
+<text x="459.2" y="467.0" class="value note" text-anchor="middle">3373.52</text>
+<path class="c4 frame" d="M315.6 333.1L459.2 310.7"/>
+<path class="c4 frame" opacity=".58" d="M459.2 310.6V311.0"/>
+<g class="c4"><circle cx="459.2" cy="310.7" r="5.2" class="dot"><title>Pool · 3373.52 jobs/s (3350.91–3380)</title></circle></g>
+<text x="602.8" y="467.0" class="value note" text-anchor="middle">6730.77</text>
+<path class="c4 frame" d="M459.2 310.7L602.8 266.7"/>
+<path class="c4 frame" opacity=".58" d="M602.8 266.3V266.7"/>
+<g class="c4"><circle cx="602.8" cy="266.7" r="5.2" class="dot"><title>Pool · 6730.77 jobs/s (6728.41–6754.76)</title></circle></g>
+<text x="746.4" y="467.0" class="value note" text-anchor="middle">10018.6</text>
+<path class="c4 frame" d="M602.8 266.7L746.4 223.5"/>
+<path class="c4 frame" opacity=".58" d="M746.4 222.7V225.5"/>
+<g class="c4"><circle cx="746.4" cy="223.5" r="5.2" class="dot"><title>Pool · 10018.6 jobs/s (9868.77–10077.1)</title></circle></g>
+<text x="890.0" y="467.0" class="value note" text-anchor="middle">12106.4</text>
+<path class="c4 frame" d="M746.4 223.5L890.0 196.1"/>
+<path class="c4 frame" opacity=".58" d="M890.0 194.6V199.2"/>
+<g class="c4"><circle cx="890.0" cy="196.1" r="5.2" class="dot"><title>Pool · 12106.4 jobs/s (11873.8–12218.1)</title></circle></g>
+</svg>

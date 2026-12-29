@@ -49,6 +49,8 @@ def parse(arguments=None):
     ap.add_argument("--startup-timeout", type=int, default=90)
     ap.add_argument("--shutdown-timeout", type=int, default=20, help="Seconds to wait after normal quit")
     ap.add_argument("--continue-on-error", action="store_true")
+    ap.add_argument("--record-precision", action="store_true",
+                    help="Require a fresh Windows Turbo timer snapshot after every launch")
     args = ap.parse_args(arguments)
     try:
         args.bots = [int(x) for x in args.bots.split(",")]
@@ -81,6 +83,8 @@ def parse(arguments=None):
         if not (root / args.exe).is_file() or not (root / "garrysmod").is_dir():
             ap.error(f"{label} is missing the game or executable")
         servers[label] = root
+    if args.record_precision and (not WINDOWS or args.change_map or any("turbo" not in x.lower() for x in servers)):
+        ap.error("precision recording requires Windows Turbo roots and a single map")
     args.server = list(servers.items())
     args.scenario = (HERE / "scenario.lua").read_text(encoding="utf-8")
     if args.scene in ("spatial", "checksum"):
@@ -280,6 +284,22 @@ def monitor(proc, opt, data, row, start):
     return samples
 
 
+def timer_state(path, since, row):
+    """Check the final snapshot after shutdown, outside the measured interval."""
+    if path.stat().st_mtime_ns <= since:
+        raise ValueError("stale_telemetry")
+    state = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(state, dict) or any(state.get(k) != row[v] for k, v in (
+        ("version", "turbo_version"), ("map", "map"), ("bots", "bots"),
+        ("mode", "mode"), ("worker_count", "worker_count")
+    )):
+        raise ValueError("wrong_telemetry")
+    modules = state.get("modules")
+    if not isinstance(modules, dict) or type(modules.get("precision")) is not bool:
+        raise ValueError("missing_precision")
+    return modules["precision"]
+
+
 def run(opt, root, row):
     game = root / "garrysmod"
     ident = "sst_" + uuid.uuid4().hex[:16]
@@ -306,6 +326,8 @@ def run(opt, root, row):
             with opt.probe.open("rb") as src, probe.open("xb") as dest:
                 cleanup.callback(probe.unlink, missing_ok=True)
                 shutil.copyfileobj(src, dest)
+        if opt.record_precision:
+            since = time.time_ns()
         start = time.monotonic()
         proc = launch(root, opt, label)
         try:
@@ -342,6 +364,8 @@ def run(opt, root, row):
                 row["shutdown_hook"] = marker.exists() and marker.read_text().strip() == (opt.change_map or opt.map)
     if not row["clean_exit"]:
         raise ValueError("unclean_exit")
+    if opt.record_precision:
+        row["precision"] = timer_state(game / "data/srcds_turbo/stats.json", since, row)
 
 
 def main():

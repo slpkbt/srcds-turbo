@@ -156,3 +156,14 @@ python3 -B bench/test_density.py
 The offline report generator targets [the published release experiment](../docs/MEASUREMENTS.md), including its game version, module version, scenario revision and host CPU count. To regenerate the report from the public data, replace the input with `docs/results/density`. Other hosts can still record trials with `measure` and inspect `summary.json` and the per-process traces. Three pairs at one fixed load cannot establish a hosting capacity limit.
 
 Add `--extended` to both commands for the [42-second follow-up](../docs/DENSITY_42.md). Use a new result directory. The first release series had one pair below 90% shared time. Both the measurement and report commands return 1 for that series and retain its data.
+
+## One-hour exercise with a connected client
+
+[soak.lua](soak.lua) contains the server workload from the [continuous session](../docs/SOAK.md) with additional startup checks. It spawns 16 moving server bots and 12 physics props, respawns the player on death and submits two jobs per second. It overwrites `garrysmod/data/soak_sst.txt` once at the start. Use a disposable Windows dedicated server with no other experiments running. A test server should be password protected and excluded from the public server list.
+
+1. Install the Windows release with Balanced defaults. Set up Sandbox on gm_flatgrass with 32 slots, `-nomaster`, `-noworkshop`, `+sv_lan 1` and `+sv_hibernate_think 1`.
+2. With the server stopped, copy the fixture to `garrysmod/lua/autorun/server/` and create an empty `garrysmod/data/enable_sst_soak.txt` marker. Start the server and join with one matching client from the same machine. Keep other players out.
+3. The load starts nine seconds after the first player spawns. Move in a circle and keep the client connected for at least 3,620 seconds. Check the one-minute JSON lines marked `[SOAK]` and the dashboard. Disconnect after the 60th complete window and wait for the partial window to be written. Quit the server and retire the test copy.
+4. Inspect the JSON lines for missing bots, job errors and long tick intervals. The optional `stats` output gives point observations of server traffic.
+
+This manual run reproduces the server workload. The published experiment also automated the initial tool inputs and circular movement, recorded local host counters about once per second and parsed both game logs. The raw logs can contain user identifiers. Only sanitized observations are included here. To regenerate the published chart and table from those observations, run `python -B bench/soak_report.py --input docs/results/soak.json --output rebuilt` at the repository root.

@@ -110,7 +110,8 @@ def report(data, out):
         "The server printed the `stats` network rates at minute boundaries. The local adapter and the "
         "absence of remote clients limit the interpretation. The controlled client disconnected and both "
         "processes exited with code 0.", "",
-        "[Numeric samples](results/soak.json) · [Host and methodology](../BENCHMARKS.md)", "",
+        "[Numeric samples](results/soak.json) · [Host and methodology](../BENCHMARKS.md) · "
+        "[Server fixture](../bench/README.md#one-hour-exercise-with-a-connected-client)", "",
     ]
     chart = out / "assets/bench/soak/session.svg"
     chart.parent.mkdir(parents=True, exist_ok=True)

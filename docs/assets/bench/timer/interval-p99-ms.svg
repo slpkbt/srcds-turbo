@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="290" viewBox="0 0 960 290" role="img" aria-labelledby="title desc">
+<title id="title">Time between ticks at P99</title><desc id="desc">Windows x64 · 64 bots · Sandbox · gm_construct · 12 s · 4 s warm-up. timer on, 64 bots: 15.49 ms. timer off, 64 bots: 28.7 ms</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="288" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">Time between ticks at P99</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">ms</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Windows x64 · 64 bots · Sandbox · gm_construct · 12 s · 4 s warm-up</text>
+<text x="34.0" y="266.0" class="mute note" text-anchor="start">Includes wait time · lower is better</text>
+<text x="924.0" y="266.0" class="mute note" text-anchor="end">Median and range · n = 4–5 per point · 1 failed</text>
+<text x="34.0" y="126.0" class="value" text-anchor="start">timer off</text>
+<path class="grid" d="M232 121H771" stroke-width="2"/>
+<g class="c3"><path d="M232 121H766.3" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M757.5 121H767.0"/></g>
+<g class="c3"><circle cx="766.3" cy="121.0" r="5.2" class="dot"><title>28.22–28.73 ms</title></circle></g>
+<text x="924.0" y="126.0" class="value" text-anchor="end">28.7 ms</text>
+<text x="34.0" y="183.0" class="value" text-anchor="start">timer on</text>
+<path class="grid" d="M232 178H771" stroke-width="2"/>
+<g class="c4"><path d="M232 178H520.4" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M515.3 178H569.6"/></g>
+<g class="c4"><circle cx="520.4" cy="178.0" r="5.2" class="dot"><title>15.21–18.13 ms</title></circle></g>
+<text x="924.0" y="183.0" class="value" text-anchor="end">15.49 ms</text>
+</svg>

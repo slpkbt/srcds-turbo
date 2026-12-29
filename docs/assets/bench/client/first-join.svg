@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="404" viewBox="0 0 960 404" role="img" aria-labelledby="title desc">
+<title id="title">First connection to a dedicated server</title><desc id="desc">Windows x64 · Sandbox · gm_construct · client + server on one host. Stock + Stock, First join: 2.902 s. Turbo 7 + Stock, First join: 2.143 s. Stock + Turbo, First join: 2.877 s. Turbo 7 + Turbo, First join: 2.159 s</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="402" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">First connection to a dedicated server</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">s</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Windows x64 · Sandbox · gm_construct · client + server on one host</text>
+<text x="34.0" y="380.0" class="mute note" text-anchor="start">JoinServer to InitPostEntity · lower is better</text>
+<text x="924.0" y="380.0" class="mute note" text-anchor="end">Median and range · n = 5 per point</text>
+<text x="34.0" y="126.0" class="value" text-anchor="start">Turbo 7 + Turbo</text>
+<path class="grid" d="M232 121H771" stroke-width="2"/>
+<g class="c0"><path d="M232 121H622.7" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M617.3 121H630.2"/></g>
+<g class="c0"><circle cx="622.7" cy="121.0" r="5.2" class="dot"><title>2.129–2.201 s</title></circle></g>
+<text x="924.0" y="126.0" class="value" text-anchor="end">2.159 s</text>
+<text x="34.0" y="183.0" class="value" text-anchor="start">Stock + Turbo</text>
+<path class="grid" d="M232 178H771" stroke-width="2"/>
+<g class="c2"><path d="M232 178H752.5" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M745.2 178H760.9"/></g>
+<g class="c2"><rect class="dot" x="747.5" y="173.0" width="10" height="10" rx="1"><title>2.836–2.923 s</title></rect></g>
+<text x="924.0" y="183.0" class="value" text-anchor="end">2.877 s</text>
+<text x="34.0" y="240.0" class="value" text-anchor="start">Stock + Stock</text>
+<path class="grid" d="M232 235H771" stroke-width="2"/>
+<g class="c3"><path d="M232 235H757.0" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M751.9 235H767.0"/></g>
+<g class="c3"><circle cx="757.0" cy="235.0" r="5.2" class="dot"><title>2.873–2.957 s</title></circle></g>
+<text x="924.0" y="240.0" class="value" text-anchor="end">2.902 s</text>
+<text x="34.0" y="297.0" class="value" text-anchor="start">Turbo 7 + Stock</text>
+<path class="grid" d="M232 292H771" stroke-width="2"/>
+<g class="c4"><path d="M232 292H619.7" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M617.5 292H628.0"/></g>
+<g class="c4"><circle cx="619.7" cy="292.0" r="5.2" class="dot"><title>2.131–2.188 s</title></circle></g>
+<text x="924.0" y="297.0" class="value" text-anchor="end">2.143 s</text>
+</svg>

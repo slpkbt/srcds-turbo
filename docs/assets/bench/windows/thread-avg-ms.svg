@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="542" viewBox="0 0 960 542" role="img" aria-labelledby="title desc">
+<title id="title">Mean game thread CPU time by core assignment</title><desc id="desc">Windows 11 · i5-13600KF · Sandbox · gm_construct · 64 bots · 4 s warm-up · 12 s sample. Vanilla, 1P: 0.4297 ms. SRCDS Turbo, 1P: 0.7608 ms. Vanilla, 2P: 0.4682 ms. SRCDS Turbo, 2P: 0.7218 ms. Vanilla, 4P: 0.3706 ms. SRCDS Turbo, 4P: 1.58 ms. Vanilla, 6P: 1.092 ms. SRCDS Turbo, 6P: 1.073 ms. Vanilla, 6P+2E: 0.9363 ms. SRCDS Turbo, 6P+2E: 1.151 ms. Vanilla, 6E: 0.7998 ms. SRCDS Turbo, 6E: 1.19 ms. Vanilla, 3P-SMT6: 0.1172 ms. SRCDS Turbo, 3P-SMT6: 0.4682 ms. Vanilla, all: 0.5852 ms. SRCDS Turbo, all: 1.073 ms</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="540" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">Mean game thread CPU time by core assignment</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">ms</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Windows 11 · i5-13600KF · Sandbox · gm_construct · 64 bots · 4 s warm-up · 12 s sample</text>
+<text x="34.0" y="518.0" class="mute note" text-anchor="start">Windows CPU accounting is coarse. Values are per tick.</text>
+<text x="924.0" y="518.0" class="mute note" text-anchor="end">One launch per point</text>
+<path d="M172 355.0H890" class="grid"/>
+<text x="158.0" y="360.0" class="mute" text-anchor="end">0</text>
+<path d="M172 302.5H890" class="grid"/>
+<text x="158.0" y="307.5" class="mute" text-anchor="end">0.4</text>
+<path d="M172 250.0H890" class="grid"/>
+<text x="158.0" y="255.0" class="mute" text-anchor="end">0.8</text>
+<path d="M172 197.5H890" class="grid"/>
+<text x="158.0" y="202.5" class="mute" text-anchor="end">1.2</text>
+<path d="M172 145.0H890" class="grid"/>
+<text x="158.0" y="150.0" class="mute" text-anchor="end">1.6</text>
+<text x="172.0" y="380.0" class="mute" text-anchor="middle">1P</text>
+<text x="274.6" y="380.0" class="mute" text-anchor="middle">2P</text>
+<text x="377.1" y="380.0" class="mute" text-anchor="middle">4P</text>
+<text x="479.7" y="380.0" class="mute" text-anchor="middle">6P</text>
+<text x="582.3" y="380.0" class="mute" text-anchor="middle">6P+2E</text>
+<text x="684.9" y="380.0" class="mute" text-anchor="middle">6E</text>
+<text x="787.4" y="380.0" class="mute" text-anchor="middle">3P-SMT6</text>
+<text x="890.0" y="380.0" class="mute" text-anchor="middle">all</text>
+<text x="34.0" y="380.0" class="mute" text-anchor="start">Mask</text>
+<path class="grid" d="M34 396H924"/>
+<text x="34.0" y="420.0" class="mute note" text-anchor="start">Observed</text>
+<text x="924.0" y="420.0" class="mute note" text-anchor="end">ms</text>
+<g class="c0"><circle cx="43.0" cy="108.0" r="5.2" class="dot"><title>vanilla</title></circle></g>
+<text x="58.0" y="113.0" class="value" text-anchor="start">Vanilla</text>
+<text x="34.0" y="444.0" class="note" text-anchor="start">Vanilla</text>
+<text x="172.0" y="444.0" class="value note" text-anchor="middle">0.4297</text>
+<path class="c0 frame" opacity=".58" d="M172.0 298.6V298.6"/>
+<g class="c0"><circle cx="172.0" cy="298.6" r="5.2" class="dot"><title>Vanilla · 0.4297 ms (0.4297–0.4297)</title></circle></g>
+<text x="274.6" y="444.0" class="value note" text-anchor="middle">0.4682</text>
+<path class="c0 frame" d="M172.0 298.6L274.6 293.6"/>
+<path class="c0 frame" opacity=".58" d="M274.6 293.6V293.6"/>
+<g class="c0"><circle cx="274.6" cy="293.6" r="5.2" class="dot"><title>Vanilla · 0.4682 ms (0.4682–0.4682)</title></circle></g>
+<text x="377.1" y="444.0" class="value note" text-anchor="middle">0.3706</text>
+<path class="c0 frame" d="M274.6 293.6L377.1 306.4"/>
+<path class="c0 frame" opacity=".58" d="M377.1 306.4V306.4"/>
+<g class="c0"><circle cx="377.1" cy="306.4" r="5.2" class="dot"><title>Vanilla · 0.3706 ms (0.3706–0.3706)</title></circle></g>
+<text x="479.7" y="444.0" class="value note" text-anchor="middle">1.092</text>
+<path class="c0 frame" d="M377.1 306.4L479.7 211.6"/>
+<path class="c0 frame" opacity=".58" d="M479.7 211.6V211.6"/>
+<g class="c0"><circle cx="479.7" cy="211.6" r="5.2" class="dot"><title>Vanilla · 1.092 ms (1.092–1.092)</title></circle></g>
+<text x="582.3" y="444.0" class="value note" text-anchor="middle">0.9363</text>
+<path class="c0 frame" d="M479.7 211.6L582.3 232.1"/>
+<path class="c0 frame" opacity=".58" d="M582.3 232.1V232.1"/>
+<g class="c0"><circle cx="582.3" cy="232.1" r="5.2" class="dot"><title>Vanilla · 0.9363 ms (0.9363–0.9363)</title></circle></g>
+<text x="684.9" y="444.0" class="value note" text-anchor="middle">0.7998</text>
+<path class="c0 frame" d="M582.3 232.1L684.9 250.0"/>
+<path class="c0 frame" opacity=".58" d="M684.9 250.0V250.0"/>
+<g class="c0"><circle cx="684.9" cy="250.0" r="5.2" class="dot"><title>Vanilla · 0.7998 ms (0.7998–0.7998)</title></circle></g>
+<text x="787.4" y="444.0" class="value note" text-anchor="middle">0.1172</text>
+<path class="c0 frame" d="M684.9 250.0L787.4 339.6"/>
+<path class="c0 frame" opacity=".58" d="M787.4 339.6V339.6"/>
+<g class="c0"><circle cx="787.4" cy="339.6" r="5.2" class="dot"><title>Vanilla · 0.1172 ms (0.1172–0.1172)</title></circle></g>
+<text x="890.0" y="444.0" class="value note" text-anchor="middle">0.5852</text>
+<path class="c0 frame" d="M787.4 339.6L890.0 278.2"/>
+<path class="c0 frame" opacity=".58" d="M890.0 278.2V278.2"/>
+<g class="c0"><circle cx="890.0" cy="278.2" r="5.2" class="dot"><title>Vanilla · 0.5852 ms (0.5852–0.5852)</title></circle></g>
+<g class="c2"><rect class="dot" x="248.0" y="103.0" width="10" height="10" rx="1"><title>turbo</title></rect></g>
+<text x="268.0" y="113.0" class="value" text-anchor="start">SRCDS Turbo</text>
+<text x="34.0" y="467.0" class="note" text-anchor="start">SRCDS Turbo</text>
+<text x="172.0" y="467.0" class="value note" text-anchor="middle">0.7608</text>
+<path class="c2 frame" opacity=".58" d="M172.0 255.1V255.1"/>
+<g class="c2"><rect class="dot" x="167.0" y="250.1" width="10" height="10" rx="1"><title>SRCDS Turbo · 0.7608 ms (0.7608–0.7608)</title></rect></g>
+<text x="274.6" y="467.0" class="value note" text-anchor="middle">0.7218</text>
+<path class="c2 frame" d="M172.0 255.1L274.6 260.3"/>
+<path class="c2 frame" opacity=".58" d="M274.6 260.3V260.3"/>
+<g class="c2"><rect class="dot" x="269.6" y="255.3" width="10" height="10" rx="1"><title>SRCDS Turbo · 0.7218 ms (0.7218–0.7218)</title></rect></g>
+<text x="377.1" y="467.0" class="value note" text-anchor="middle">1.58</text>
+<path class="c2 frame" d="M274.6 260.3L377.1 147.6"/>
+<path class="c2 frame" opacity=".58" d="M377.1 147.6V147.6"/>
+<g class="c2"><rect class="dot" x="372.1" y="142.6" width="10" height="10" rx="1"><title>SRCDS Turbo · 1.58 ms (1.58–1.58)</title></rect></g>
+<text x="479.7" y="467.0" class="value note" text-anchor="middle">1.073</text>
+<path class="c2 frame" d="M377.1 147.6L479.7 214.2"/>
+<path class="c2 frame" opacity=".58" d="M479.7 214.2V214.2"/>
+<g class="c2"><rect class="dot" x="474.7" y="209.2" width="10" height="10" rx="1"><title>SRCDS Turbo · 1.073 ms (1.073–1.073)</title></rect></g>
+<text x="582.3" y="467.0" class="value note" text-anchor="middle">1.151</text>
+<path class="c2 frame" d="M479.7 214.2L582.3 203.9"/>
+<path class="c2 frame" opacity=".58" d="M582.3 203.9V203.9"/>
+<g class="c2"><rect class="dot" x="577.3" y="198.9" width="10" height="10" rx="1"><title>SRCDS Turbo · 1.151 ms (1.151–1.151)</title></rect></g>
+<text x="684.9" y="467.0" class="value note" text-anchor="middle">1.19</text>
+<path class="c2 frame" d="M582.3 203.9L684.9 198.8"/>
+<path class="c2 frame" opacity=".58" d="M684.9 198.8V198.8"/>
+<g class="c2"><rect class="dot" x="679.9" y="193.8" width="10" height="10" rx="1"><title>SRCDS Turbo · 1.19 ms (1.19–1.19)</title></rect></g>
+<text x="787.4" y="467.0" class="value note" text-anchor="middle">0.4682</text>
+<path class="c2 frame" d="M684.9 198.8L787.4 293.6"/>
+<path class="c2 frame" opacity=".58" d="M787.4 293.6V293.6"/>
+<g class="c2"><rect class="dot" x="782.4" y="288.6" width="10" height="10" rx="1"><title>SRCDS Turbo · 0.4682 ms (0.4682–0.4682)</title></rect></g>
+<text x="890.0" y="467.0" class="value note" text-anchor="middle">1.073</text>
+<path class="c2 frame" d="M787.4 293.6L890.0 214.2"/>
+<path class="c2 frame" opacity=".58" d="M890.0 214.2V214.2"/>
+<g class="c2"><rect class="dot" x="885.0" y="209.2" width="10" height="10" rx="1"><title>SRCDS Turbo · 1.073 ms (1.073–1.073)</title></rect></g>
+</svg>

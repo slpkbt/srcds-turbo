@@ -35,7 +35,11 @@ The dedicated [VDF](https://github.com/RaphaelIT7/gmod-holylib/blob/Release0.8/h
 | Public, build 27128718 | The loader rejected the DLL. The runner reported `missing_holylib`. | Unavailable. A server that continues without the plugin cannot count as a HolyLib run. |
 | x86-64, build 27328237 | Modules registered. Several engine functions including filesystem lookups were unavailable. The plugin logged completion, then the process produced a dump before a benchmark result. | Startup failure on this setup. The log alone cannot attribute a cause. |
 
-These attempts contribute **no timing samples**. A missing bar means unavailable. A working build on another platform needs an independent result with its own server version, loaded modules and settings.
+These attempts at stock settings contribute **no timing samples**. A missing bar means unavailable. A working build on another platform needs an independent result with its own server version, loaded modules and settings.
+
+### Windows compatibility run
+
+With `-holylib_enable_filesystem 0` on the Windows x86-64 branch, the same Release 0.8 binary reported its marker, completed an eight-bot Sandbox trial and exited with code 0. All eight bots moved. This is a different configuration from the failed default attempt. See the [Windows comparison](WINDOWS_THREE.md) for repeated runs. The game client tests used the separate public branch.
 
 ## Linux x86-64 compatibility observations
 

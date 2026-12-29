@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="347" viewBox="0 0 960 347" role="img" aria-labelledby="title desc">
+<title id="title">Game thread CPU time per tick</title><desc id="desc">Linux (WSL2) · Sandbox · gm_construct · 12 s · 4 s warm-up · 66.67 Hz target · 20 vCPUs · 0 bots. Vanilla, 0: 0.2353 ms. Turbo Safe, 0: 0.24 ms. SRCDS Turbo, 0: 0.2407 ms</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="345" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">Game thread CPU time per tick</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">ms</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Linux (WSL2) · Sandbox · gm_construct · 12 s · 4 s warm-up · 66.67 Hz target · 20 vCPUs · 0 bots</text>
+<text x="34.0" y="323.0" class="mute note" text-anchor="start">CPU time excludes sleep. Windows accounting is coarse.</text>
+<text x="924.0" y="323.0" class="mute note" text-anchor="end">Median and range · n = 5 per point</text>
+<text x="34.0" y="126.0" class="value" text-anchor="start">Vanilla</text>
+<path class="grid" d="M232 121H771" stroke-width="2"/>
+<g class="c0"><path d="M232 121H728.9" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M713.6 121H767.0"/></g>
+<g class="c0"><circle cx="728.9" cy="121.0" r="5.2" class="dot"><title>0.228–0.2533 ms</title></circle></g>
+<text x="924.0" y="126.0" class="value" text-anchor="end">0.2353 ms</text>
+<text x="34.0" y="183.0" class="value" text-anchor="start">SRCDS Turbo</text>
+<path class="grid" d="M232 178H771" stroke-width="2"/>
+<g class="c2"><path d="M232 178H740.3" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M734.5 178H755.9"/></g>
+<g class="c2"><rect class="dot" x="735.3" y="173.0" width="10" height="10" rx="1"><title>0.2379–0.2481 ms</title></rect></g>
+<text x="924.0" y="183.0" class="value" text-anchor="end">0.2407 ms</text>
+<text x="34.0" y="240.0" class="value" text-anchor="start">Turbo Safe</text>
+<path class="grid" d="M232 235H771" stroke-width="2"/>
+<g class="c3"><path d="M232 235H739.0" stroke="currentColor" stroke-width="11" opacity=".5"/>
+<path class="frame" d="M734.8 235H764.4"/></g>
+<g class="c3"><circle cx="739.0" cy="235.0" r="5.2" class="dot"><title>0.238–0.2521 ms</title></circle></g>
+<text x="924.0" y="240.0" class="value" text-anchor="end">0.24 ms</text>
+</svg>

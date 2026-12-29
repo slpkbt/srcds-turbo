@@ -106,4 +106,4 @@ The [worker limit](../native/module.cpp) and [Windows timer period](https://lear
 | 45 | More workers may reduce total throughput when two instances compete. | **Probe.** Sweep worker limits on each server. Plot the worse P99 alongside combined completed jobs. |
 | 46 | Synchronized status writes may align slow ticks. | **Probe.** Compare aligned and staggered telemetry at fixed frequency. Check whether stalls coincide across processes. |
 | 47 | Docker CPU quotas can constrain throughput more than affinity masks suggest. | **Probe.** Compare a cpuset-only container to the same set under a CPU quota. Record throttled time and task backlog. |
-| 48 | A shorter Windows timer period may improve waiting accuracy on an idle host yet add contention at density. | **Probe.** Repeat one- and two-instance tests with the setting on and off. Compare achieved rate, CPU and missed deadlines per instance. |
+| 48 | A shorter Windows timer period may improve waiting accuracy on an idle host yet add contention at density. | **Implemented.** Compare [one instance with the timer on and off](TIMER.md). Repeat with two instances to measure any interaction. |

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="444" viewBox="0 0 960 444" role="img" aria-labelledby="title desc">
+<title id="title">One hour with a game client and 16 bots</title>
+<desc id="desc">Per-minute P99 tick interval and server resident memory on Windows.</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="442" rx="16" class="bg"/>
+<text x="32.0" y="45.0" class="title" text-anchor="start">One hour on gm_flatgrass</text>
+<text x="928.0" y="44.0" class="mute" text-anchor="end">Sandbox · Windows x64 · 16 bots + 1 client</text>
+<text x="32.0" y="86.0" class="value" text-anchor="start">P99 tick interval</text>
+<text x="928.0" y="86.0" class="mute" text-anchor="end">16.13 – 23.72 ms</text>
+<path d="M92 108H922" class="grid"/>
+<text x="78.0" y="113.0" class="mute" text-anchor="end">25</text>
+<path d="M92 158H922" class="grid"/>
+<text x="78.0" y="163.0" class="mute" text-anchor="end">20</text>
+<path d="M92 208H922" class="grid"/>
+<text x="78.0" y="213.0" class="mute" text-anchor="end">15</text>
+<g class="c0"><polyline points="92.00,120.83 106.07,180.23 120.14,195.59 134.20,175.01 148.27,192.74 162.34,193.12 176.41,195.54 190.47,179.21 204.54,180.92 218.61,169.06 232.68,195.08 246.75,192.49 260.81,194.25 274.88,187.91 288.95,195.19 303.02,170.84 317.08,195.99 331.15,196.19 345.22,195.06 359.29,176.74 373.36,195.08 387.42,170.75 401.49,196.08 415.56,196.19 429.63,195.73 443.69,183.28 457.76,194.86 471.83,171.79 485.90,196.55 499.97,196.72 514.03,194.22 528.10,179.49 542.17,191.77 556.24,176.31 570.31,195.92 584.37,195.09 598.44,195.54 612.51,184.09 626.58,195.87 640.64,170.61 654.71,196.06 668.78,196.13 682.85,195.18 696.92,186.66 710.98,194.63 725.05,168.13 739.12,195.08 753.19,195.72 767.25,195.62 781.32,186.11 795.39,193.00 809.46,175.09 823.53,195.96 837.59,196.54 851.66,196.04 865.73,183.72 879.80,193.69 893.86,174.68 907.93,196.29 922.00,196.29" class="frame"/></g>
+<text x="32.0" y="248.0" class="value" text-anchor="start">Median server RSS</text>
+<text x="928.0" y="248.0" class="mute" text-anchor="end">165.12 – 169.68 MiB</text>
+<path d="M92 270H922" class="grid"/>
+<text x="78.0" y="275.0" class="mute" text-anchor="end">171</text>
+<path d="M92 320H922" class="grid"/>
+<text x="78.0" y="325.0" class="mute" text-anchor="end">167.5</text>
+<path d="M92 370H922" class="grid"/>
+<text x="78.0" y="375.0" class="mute" text-anchor="end">164</text>
+<text x="92.0" y="398.0" class="mute" text-anchor="middle">1</text>
+<text x="218.6" y="398.0" class="mute" text-anchor="middle">10</text>
+<text x="359.3" y="398.0" class="mute" text-anchor="middle">20</text>
+<text x="500.0" y="398.0" class="mute" text-anchor="middle">30</text>
+<text x="640.6" y="398.0" class="mute" text-anchor="middle">40</text>
+<text x="781.3" y="398.0" class="mute" text-anchor="middle">50</text>
+<text x="922.0" y="398.0" class="mute" text-anchor="middle">60</text>
+<g class="c2"><polyline points="92.00,354.01 106.07,350.69 120.14,347.51 134.20,347.01 148.27,346.34 162.34,343.33 176.41,345.23 190.47,345.23 204.54,338.09 218.61,337.53 232.68,335.79 246.75,337.07 260.81,337.07 274.88,336.97 288.95,336.97 303.02,336.97 317.08,322.29 331.15,322.23 345.22,322.23 359.29,322.23 373.36,322.23 387.42,322.17 401.49,322.63 415.56,322.11 429.63,321.84 443.69,321.84 457.76,321.84 471.83,321.84 485.90,321.79 499.97,321.79 514.03,321.46 528.10,321.40 542.17,321.34 556.24,291.37 570.31,291.37 584.37,290.20 598.44,290.14 612.51,291.04 626.58,290.99 640.64,290.99 654.71,290.99 668.78,290.99 682.85,290.99 696.92,290.93 710.98,290.64 725.05,290.64 739.12,290.64 753.19,290.59 767.25,290.59 781.32,290.59 795.39,290.59 809.46,290.54 823.53,290.49 837.59,290.43 851.66,290.43 865.73,290.43 879.80,290.43 893.86,290.43 907.93,290.43 922.00,288.80" class="frame"/></g>
+<text x="500.0" y="426.0" class="note mute" text-anchor="middle">Minute of continuous load</text>
+</svg>

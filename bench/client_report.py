@@ -47,8 +47,14 @@ def inspect(rows):
     require(keys == expected)
 
 
-def report(rows, dest):
+def report(rows, dest, flat):
     inspect(rows)
+    require(len(flat) == len(PAIRS) and {(r["client"], r["server"]) for r in flat} == set(PAIRS))
+    checks = [s for r in flat for s in r["sessions"]]
+    require(len(checks) == 8 and all(s["map"] == "gm_flatgrass" for s in checks))
+    require(all(r["clean_exit"] and not r["errors"] for r in flat))
+    flat_pass = sum(s["synced"] and s["removed"] and s["colour"] and s["physgun"] and s["distance"] > 2
+                    for s in checks)
     groups = {pair: [r for r in rows if r["mode"] == "sandbox" and not r["map_change"]
                      and pair == (r["client"], r["server"])] for pair in PAIRS}
     table = [
@@ -77,9 +83,13 @@ def report(rows, dest):
         table.append("| " + name + " | " + " | ".join(f"{v:.2f}" for v in vals) + " |")
         rates.append(f"| {name} | " + " | ".join(f"{median(s[k] for s in all_sessions):.2f}"
                      for k in ("in_kbs", "out_kbs", "server_ping_ms", "loss_pct")) + " |")
-        samples = [s for r in runs for s in r["host"]]
+        samples = [(cur["t"] - prev["t"], cur) for run in runs
+                   for prev, cur in zip(run["host"], run["host"][1:])]
+        duration = sum(dt for dt, _ in samples)
+        require(samples and all(dt > 0 for dt, _ in samples))
         simultaneous.append("| " + name + " | " + " | ".join(
-            f"{median(s[k] for s in samples):.1f}" for k in ("client_cpu", "server_cpu", "host_cpu")) + " |")
+            f"{sum(dt*s[k] for dt, s in samples)/duration:.1f}"
+            for k in ("client_cpu", "server_cpu", "host_cpu")) + " |")
     img = dest / "assets/bench/client/first-join.svg"
     img.parent.mkdir(parents=True, exist_ok=True)
     svg = charts.chart("First connection to a dedicated server", "s",
@@ -103,6 +113,19 @@ def report(rows, dest):
             line += (f" Physics gun drops on the test prop in {sum(s['physgun'] for s in sessions)}/{count}. "
                      f"Colour tool applied in {sum(s['colour'] for s in sessions)}/{count}.")
         table.append(line)
+    misses = {}
+    for sv in ("stock", "turbo"):
+        misses[sv] = sum(not (s["colour"] and s["physgun"]) for (client, server), runs in groups.items()
+                         if sv == server for run in runs for s in run["sessions"])
+    table += ["", "### Tool interaction follow-up", "",
+              f"The fixed input sequence missed one or both interaction markers in {misses['stock']} of 20 "
+              f"visits to the stock server and {misses['turbo']} of 20 visits to Turbo in the Sandbox matrix. "
+              "The crate was placed 145 units along the world X axis from the spawn point. The test did "
+              "not record line of sight or intervening geometry, so the reason for these misses is unresolved.", "",
+              f"Repeating all four combinations on gm_flatgrass gave **{flat_pass}/8** complete interactions "
+              "including the reconnects. This additional set used the same placement and input sequence. "
+              "It is separate from the timing table and leaves the original results intact. "
+              "[Open-ground observations](results/flat.json).", ""]
     role = [s["role_and_wallet"] for r in rows if r["mode"] == "darkrp" for s in r["sessions"]]
     table += ["", f"The server reported a nonempty job and a wallet consistent with the one-unit "
               f"affordability check in {sum(role)}/{len(role)} DarkRP sessions. No purchase was made.",
@@ -132,8 +155,10 @@ def report(rows, dest):
               "## Shared CPU and measurement limits", "",
               "| Client + server | Client CPU, % | Server CPU, % | Host CPU, % |",
               "|---|---:|---:|---:|", *simultaneous, "",
-              "The medians above use samples roughly one second apart across client startup, loading, play "
-              "and disconnect. Each process uses 100% per logical processor. Host CPU uses 100% for the entire "
+              "These CPU values are duration-weighted means from consecutive host samples. They include "
+              "loading, play "
+              "and disconnect. Windows CPU accounting is coarse, so individual samples can read zero during "
+              "light play. Each process uses 100% per logical processor. Host CPU uses 100% for the entire "
               "machine. Both processes compete for CPU and memory. These samples measure concurrent demand. "
               "They cannot isolate the penalty compared with running a remote client.", "",
               "- Dedicated Windows x64 public build 27128718. Game client App 4000, build 27128702. "
@@ -160,4 +185,5 @@ if __name__ == "__main__":
     parser.add_argument("--input", type=Path, default=Path("docs/results/clients.json"))
     parser.add_argument("--output", type=Path, default=Path("docs"))
     args = parser.parse_args()
-    report(json.loads(args.input.read_text(encoding="utf-8")), args.output)
+    flat = json.loads(args.input.with_name("flat.json").read_text(encoding="utf-8"))
+    report(json.loads(args.input.read_text(encoding="utf-8")), args.output, flat)

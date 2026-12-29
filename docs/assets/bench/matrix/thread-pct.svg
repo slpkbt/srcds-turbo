@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="565" viewBox="0 0 960 565" role="img" aria-labelledby="title desc">
+<title id="title">Game thread CPU utilization</title><desc id="desc">Linux (WSL2) · Sandbox · gm_construct · 12 s · 4 s warm-up · 66.67 Hz target · 20 vCPUs. Vanilla, 0: 1.528 %. HolyLib (FS off), 0: 1.807 %. SRCDS Turbo, 0: 1.66 %. Vanilla, 8: 3.428 %. HolyLib (FS off), 8: 3.633 %. SRCDS Turbo, 8: 3.569 %. Vanilla, 16: 4.654 %. HolyLib (FS off), 16: 4.662 %. SRCDS Turbo, 16: 4.835 %. Vanilla, 24: 6.039 %. HolyLib (FS off), 24: 6.095 %. SRCDS Turbo, 24: 5.888 %. Vanilla, 32: 7.303 %. HolyLib (FS off), 32: 7.511 %. SRCDS Turbo, 32: 7.245 %. Vanilla, 48: 9.957 %. HolyLib (FS off), 48: 10.74 %. SRCDS Turbo, 48: 10.16 %. Vanilla, 64: 12.89 %. HolyLib (FS off), 64: 13.45 %. SRCDS Turbo, 64: 12.84 %. Vanilla, 80: 15.75 %. HolyLib (FS off), 80: 16.1 %. SRCDS Turbo, 80: 15.81 %. Vanilla, 96: 19.2 %. HolyLib (FS off), 96: 19.59 %. SRCDS Turbo, 96: 18.79 %. Vanilla, 100: 19.53 %. HolyLib (FS off), 100: 19.92 %. SRCDS Turbo, 100: 19.61 %. Vanilla, 128: 25.42 %. HolyLib (FS off), 128: 25.6 %. SRCDS Turbo, 128: 25.47 %</desc>
+<style>
+text{font:15px "Segoe UI",Helvetica,Arial,sans-serif;fill:#1b2937}
+.title{font-size:26px;font-weight:650}.note{font-size:14px}.value{font-weight:600}
+.bg{fill:#ffffff;stroke:#ccd7e0}.grid{stroke:#dce4ec}.mute{fill:#506677}
+.c0{color:#126aa2}.c1{color:#965409}.c2{color:#137d66}.c3{color:#8548ac}.c4{color:#a53154}
+.frame{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:currentColor;stroke:#ffffff;stroke-width:1.3}
+@media(prefers-color-scheme:dark){
+ text{fill:#f0f5fc}.mute{fill:#a9bbcd}.bg{fill:#101721;stroke:#304053}.grid{stroke:#304053}
+ .c0{color:#7bcaff}.c1{color:#ffd08d}.c2{color:#73ebc9}.c3{color:#cfabff}.c4{color:#ff9c9c}
+ .dot{stroke:#101721}
+}
+</style>
+<rect x="1" y="1" width="958" height="563" rx="16" class="bg"/>
+<text x="34.0" y="46.0" class="title" text-anchor="start">Game thread CPU utilization</text>
+<text x="924.0" y="46.0" class="value mute" text-anchor="end">%</text>
+<text x="34.0" y="75.0" class="mute" text-anchor="start">Linux (WSL2) · Sandbox · gm_construct · 12 s · 4 s warm-up · 66.67 Hz target · 20 vCPUs</text>
+<text x="34.0" y="541.0" class="mute note" text-anchor="start">100% equals one logical processor.</text>
+<text x="924.0" y="541.0" class="mute note" text-anchor="end">One launch per point</text>
+<path d="M172 355.0H890" class="grid"/>
+<text x="158.0" y="360.0" class="mute" text-anchor="end">0</text>
+<path d="M172 302.5H890" class="grid"/>
+<text x="158.0" y="307.5" class="mute" text-anchor="end">8</text>
+<path d="M172 250.0H890" class="grid"/>
+<text x="158.0" y="255.0" class="mute" text-anchor="end">16</text>
+<path d="M172 197.5H890" class="grid"/>
+<text x="158.0" y="202.5" class="mute" text-anchor="end">24</text>
+<path d="M172 145.0H890" class="grid"/>
+<text x="158.0" y="150.0" class="mute" text-anchor="end">32</text>
+<text x="172.0" y="380.0" class="mute" text-anchor="middle">0</text>
+<text x="243.8" y="380.0" class="mute" text-anchor="middle">8</text>
+<text x="315.6" y="380.0" class="mute" text-anchor="middle">16</text>
+<text x="387.4" y="380.0" class="mute" text-anchor="middle">24</text>
+<text x="459.2" y="380.0" class="mute" text-anchor="middle">32</text>
+<text x="531.0" y="380.0" class="mute" text-anchor="middle">48</text>
+<text x="602.8" y="380.0" class="mute" text-anchor="middle">64</text>
+<text x="674.6" y="380.0" class="mute" text-anchor="middle">80</text>
+<text x="746.4" y="380.0" class="mute" text-anchor="middle">96</text>
+<text x="818.2" y="380.0" class="mute" text-anchor="middle">100</text>
+<text x="890.0" y="380.0" class="mute" text-anchor="middle">128</text>
+<text x="34.0" y="380.0" class="mute" text-anchor="start">Bots</text>
+<path class="grid" d="M34 396H924"/>
+<text x="34.0" y="420.0" class="mute note" text-anchor="start">Median</text>
+<text x="924.0" y="420.0" class="mute note" text-anchor="end">%</text>
+<g class="c0"><circle cx="43.0" cy="108.0" r="5.2" class="dot"><title>vanilla</title></circle></g>
+<text x="58.0" y="113.0" class="value" text-anchor="start">Vanilla</text>
+<text x="34.0" y="444.0" class="note" text-anchor="start">Vanilla</text>
+<text x="172.0" y="444.0" class="value note" text-anchor="middle">1.528</text>
+<path class="c0 frame" opacity=".58" d="M172.0 345.0V345.0"/>
+<g class="c0"><circle cx="172.0" cy="345.0" r="5.2" class="dot"><title>Vanilla · 1.528 % (1.528–1.528)</title></circle></g>
+<text x="243.8" y="444.0" class="value note" text-anchor="middle">3.428</text>
+<path class="c0 frame" d="M172.0 345.0L243.8 332.5"/>
+<path class="c0 frame" opacity=".58" d="M243.8 332.5V332.5"/>
+<g class="c0"><circle cx="243.8" cy="332.5" r="5.2" class="dot"><title>Vanilla · 3.428 % (3.428–3.428)</title></circle></g>
+<text x="315.6" y="444.0" class="value note" text-anchor="middle">4.654</text>
+<path class="c0 frame" d="M243.8 332.5L315.6 324.5"/>
+<path class="c0 frame" opacity=".58" d="M315.6 324.5V324.5"/>
+<g class="c0"><circle cx="315.6" cy="324.5" r="5.2" class="dot"><title>Vanilla · 4.654 % (4.654–4.654)</title></circle></g>
+<text x="387.4" y="444.0" class="value note" text-anchor="middle">6.039</text>
+<path class="c0 frame" d="M315.6 324.5L387.4 315.4"/>
+<path class="c0 frame" opacity=".58" d="M387.4 315.4V315.4"/>
+<g class="c0"><circle cx="387.4" cy="315.4" r="5.2" class="dot"><title>Vanilla · 6.039 % (6.039–6.039)</title></circle></g>
+<text x="459.2" y="444.0" class="value note" text-anchor="middle">7.303</text>
+<path class="c0 frame" d="M387.4 315.4L459.2 307.1"/>
+<path class="c0 frame" opacity=".58" d="M459.2 307.1V307.1"/>
+<g class="c0"><circle cx="459.2" cy="307.1" r="5.2" class="dot"><title>Vanilla · 7.303 % (7.303–7.303)</title></circle></g>
+<text x="531.0" y="444.0" class="value note" text-anchor="middle">9.957</text>
+<path class="c0 frame" d="M459.2 307.1L531.0 289.7"/>
+<path class="c0 frame" opacity=".58" d="M531.0 289.7V289.7"/>
+<g class="c0"><circle cx="531.0" cy="289.7" r="5.2" class="dot"><title>Vanilla · 9.957 % (9.957–9.957)</title></circle></g>
+<text x="602.8" y="444.0" class="value note" text-anchor="middle">12.89</text>
+<path class="c0 frame" d="M531.0 289.7L602.8 270.4"/>
+<path class="c0 frame" opacity=".58" d="M602.8 270.4V270.4"/>
+<g class="c0"><circle cx="602.8" cy="270.4" r="5.2" class="dot"><title>Vanilla · 12.89 % (12.89–12.89)</title></circle></g>
+<text x="674.6" y="444.0" class="value note" text-anchor="middle">15.75</text>
+<path class="c0 frame" d="M602.8 270.4L674.6 251.6"/>
+<path class="c0 frame" opacity=".58" d="M674.6 251.6V251.6"/>
+<g class="c0"><circle cx="674.6" cy="251.6" r="5.2" class="dot"><title>Vanilla · 15.75 % (15.75–15.75)</title></circle></g>
+<text x="746.4" y="444.0" class="value note" text-anchor="middle">19.2</text>
+<path class="c0 frame" d="M674.6 251.6L746.4 229.0"/>
+<path class="c0 frame" opacity=".58" d="M746.4 229.0V229.0"/>
+<g class="c0"><circle cx="746.4" cy="229.0" r="5.2" class="dot"><title>Vanilla · 19.2 % (19.2–19.2)</title></circle></g>
+<text x="818.2" y="444.0" class="value note" text-anchor="middle">19.53</text>
+<path class="c0 frame" d="M746.4 229.0L818.2 226.8"/>
+<path class="c0 frame" opacity=".58" d="M818.2 226.8V226.8"/>
+<g class="c0"><circle cx="818.2" cy="226.8" r="5.2" class="dot"><title>Vanilla · 19.53 % (19.53–19.53)</title></circle></g>
+<text x="890.0" y="444.0" class="value note" text-anchor="middle">25.42</text>
+<path class="c0 frame" d="M818.2 226.8L890.0 188.2"/>
+<path class="c0 frame" opacity=".58" d="M890.0 188.2V188.2"/>
+<g class="c0"><circle cx="890.0" cy="188.2" r="5.2" class="dot"><title>Vanilla · 25.42 % (25.42–25.42)</title></circle></g>
+<g class="c1"><path class="dot" d="M253.0 102.0l6 6-6 6-6-6Z"><title>holy_nofs</title></path></g>
+<text x="268.0" y="113.0" class="value" text-anchor="start">HolyLib (FS off)</text>
+<text x="34.0" y="467.0" class="note" text-anchor="start">HolyLib (FS off)</text>
+<text x="172.0" y="467.0" class="value note" text-anchor="middle">1.807</text>
+<path class="c1 frame" opacity=".58" d="M172.0 343.1V343.1"/>
+<g class="c1"><path class="dot" d="M172.0 337.1l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 1.807 % (1.807–1.807)</title></path></g>
+<text x="243.8" y="467.0" class="value note" text-anchor="middle">3.633</text>
+<path class="c1 frame" d="M172.0 343.1L243.8 331.2"/>
+<path class="c1 frame" opacity=".58" d="M243.8 331.2V331.2"/>
+<g class="c1"><path class="dot" d="M243.8 325.2l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 3.633 % (3.633–3.633)</title></path></g>
+<text x="315.6" y="467.0" class="value note" text-anchor="middle">4.662</text>
+<path class="c1 frame" d="M243.8 331.2L315.6 324.4"/>
+<path class="c1 frame" opacity=".58" d="M315.6 324.4V324.4"/>
+<g class="c1"><path class="dot" d="M315.6 318.4l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 4.662 % (4.662–4.662)</title></path></g>
+<text x="387.4" y="467.0" class="value note" text-anchor="middle">6.095</text>
+<path class="c1 frame" d="M315.6 324.4L387.4 315.0"/>
+<path class="c1 frame" opacity=".58" d="M387.4 315.0V315.0"/>
+<g class="c1"><path class="dot" d="M387.4 309.0l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 6.095 % (6.095–6.095)</title></path></g>
+<text x="459.2" y="467.0" class="value note" text-anchor="middle">7.511</text>
+<path class="c1 frame" d="M387.4 315.0L459.2 305.7"/>
+<path class="c1 frame" opacity=".58" d="M459.2 305.7V305.7"/>
+<g class="c1"><path class="dot" d="M459.2 299.7l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 7.511 % (7.511–7.511)</title></path></g>
+<text x="531.0" y="467.0" class="value note" text-anchor="middle">10.74</text>
+<path class="c1 frame" d="M459.2 305.7L531.0 284.5"/>
+<path class="c1 frame" opacity=".58" d="M531.0 284.5V284.5"/>
+<g class="c1"><path class="dot" d="M531.0 278.5l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 10.74 % (10.74–10.74)</title></path></g>
+<text x="602.8" y="467.0" class="value note" text-anchor="middle">13.45</text>
+<path class="c1 frame" d="M531.0 284.5L602.8 266.7"/>
+<path class="c1 frame" opacity=".58" d="M602.8 266.7V266.7"/>
+<g class="c1"><path class="dot" d="M602.8 260.7l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 13.45 % (13.45–13.45)</title></path></g>
+<text x="674.6" y="467.0" class="value note" text-anchor="middle">16.1</text>
+<path class="c1 frame" d="M602.8 266.7L674.6 249.4"/>
+<path class="c1 frame" opacity=".58" d="M674.6 249.4V249.4"/>
+<g class="c1"><path class="dot" d="M674.6 243.4l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 16.1 % (16.1–16.1)</title></path></g>
+<text x="746.4" y="467.0" class="value note" text-anchor="middle">19.59</text>
+<path class="c1 frame" d="M674.6 249.4L746.4 226.4"/>
+<path class="c1 frame" opacity=".58" d="M746.4 226.4V226.4"/>
+<g class="c1"><path class="dot" d="M746.4 220.4l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 19.59 % (19.59–19.59)</title></path></g>
+<text x="818.2" y="467.0" class="value note" text-anchor="middle">19.92</text>
+<path class="c1 frame" d="M746.4 226.4L818.2 224.3"/>
+<path class="c1 frame" opacity=".58" d="M818.2 224.3V224.3"/>
+<g class="c1"><path class="dot" d="M818.2 218.3l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 19.92 % (19.92–19.92)</title></path></g>
+<text x="890.0" y="467.0" class="value note" text-anchor="middle">25.6</text>
+<path class="c1 frame" d="M818.2 224.3L890.0 187.0"/>
+<path class="c1 frame" opacity=".58" d="M890.0 187.0V187.0"/>
+<g class="c1"><path class="dot" d="M890.0 181.0l6 6-6 6-6-6Z"><title>HolyLib (FS off) · 25.6 % (25.6–25.6)</title></path></g>
+<g class="c2"><rect class="dot" x="458.0" y="103.0" width="10" height="10" rx="1"><title>turbo</title></rect></g>
+<text x="478.0" y="113.0" class="value" text-anchor="start">SRCDS Turbo</text>
+<text x="34.0" y="490.0" class="note" text-anchor="start">SRCDS Turbo</text>
+<text x="172.0" y="490.0" class="value note" text-anchor="middle">1.66</text>
+<path class="c2 frame" opacity=".58" d="M172.0 344.1V344.1"/>
+<g class="c2"><rect class="dot" x="167.0" y="339.1" width="10" height="10" rx="1"><title>SRCDS Turbo · 1.66 % (1.66–1.66)</title></rect></g>
+<text x="243.8" y="490.0" class="value note" text-anchor="middle">3.569</text>
+<path class="c2 frame" d="M172.0 344.1L243.8 331.6"/>
+<path class="c2 frame" opacity=".58" d="M243.8 331.6V331.6"/>
+<g class="c2"><rect class="dot" x="238.8" y="326.6" width="10" height="10" rx="1"><title>SRCDS Turbo · 3.569 % (3.569–3.569)</title></rect></g>
+<text x="315.6" y="490.0" class="value note" text-anchor="middle">4.835</text>
+<path class="c2 frame" d="M243.8 331.6L315.6 323.3"/>
+<path class="c2 frame" opacity=".58" d="M315.6 323.3V323.3"/>
+<g class="c2"><rect class="dot" x="310.6" y="318.3" width="10" height="10" rx="1"><title>SRCDS Turbo · 4.835 % (4.835–4.835)</title></rect></g>
+<text x="387.4" y="490.0" class="value note" text-anchor="middle">5.888</text>
+<path class="c2 frame" d="M315.6 323.3L387.4 316.4"/>
+<path class="c2 frame" opacity=".58" d="M387.4 316.4V316.4"/>
+<g class="c2"><rect class="dot" x="382.4" y="311.4" width="10" height="10" rx="1"><title>SRCDS Turbo · 5.888 % (5.888–5.888)</title></rect></g>
+<text x="459.2" y="490.0" class="value note" text-anchor="middle">7.245</text>
+<path class="c2 frame" d="M387.4 316.4L459.2 307.5"/>
+<path class="c2 frame" opacity=".58" d="M459.2 307.5V307.5"/>
+<g class="c2"><rect class="dot" x="454.2" y="302.5" width="10" height="10" rx="1"><title>SRCDS Turbo · 7.245 % (7.245–7.245)</title></rect></g>
+<text x="531.0" y="490.0" class="value note" text-anchor="middle">10.16</text>
+<path class="c2 frame" d="M459.2 307.5L531.0 288.3"/>
+<path class="c2 frame" opacity=".58" d="M531.0 288.3V288.3"/>
+<g class="c2"><rect class="dot" x="526.0" y="283.3" width="10" height="10" rx="1"><title>SRCDS Turbo · 10.16 % (10.16–10.16)</title></rect></g>
+<text x="602.8" y="490.0" class="value note" text-anchor="middle">12.84</text>
+<path class="c2 frame" d="M531.0 288.3L602.8 270.7"/>
+<path class="c2 frame" opacity=".58" d="M602.8 270.7V270.7"/>
+<g class="c2"><rect class="dot" x="597.8" y="265.7" width="10" height="10" rx="1"><title>SRCDS Turbo · 12.84 % (12.84–12.84)</title></rect></g>
+<text x="674.6" y="490.0" class="value note" text-anchor="middle">15.81</text>
+<path class="c2 frame" d="M602.8 270.7L674.6 251.3"/>
+<path class="c2 frame" opacity=".58" d="M674.6 251.3V251.3"/>
+<g class="c2"><rect class="dot" x="669.6" y="246.3" width="10" height="10" rx="1"><title>SRCDS Turbo · 15.81 % (15.81–15.81)</title></rect></g>
+<text x="746.4" y="490.0" class="value note" text-anchor="middle">18.79</text>
+<path class="c2 frame" d="M674.6 251.3L746.4 231.7"/>
+<path class="c2 frame" opacity=".58" d="M746.4 231.7V231.7"/>
+<g class="c2"><rect class="dot" x="741.4" y="226.7" width="10" height="10" rx="1"><title>SRCDS Turbo · 18.79 % (18.79–18.79)</title></rect></g>
+<text x="818.2" y="490.0" class="value note" text-anchor="middle">19.61</text>
+<path class="c2 frame" d="M746.4 231.7L818.2 226.3"/>
+<path class="c2 frame" opacity=".58" d="M818.2 226.3V226.3"/>
+<g class="c2"><rect class="dot" x="813.2" y="221.3" width="10" height="10" rx="1"><title>SRCDS Turbo · 19.61 % (19.61–19.61)</title></rect></g>
+<text x="890.0" y="490.0" class="value note" text-anchor="middle">25.47</text>
+<path class="c2 frame" d="M818.2 226.3L890.0 187.9"/>
+<path class="c2 frame" opacity=".58" d="M890.0 187.9V187.9"/>
+<g class="c2"><rect class="dot" x="885.0" y="182.9" width="10" height="10" rx="1"><title>SRCDS Turbo · 25.47 % (25.47–25.47)</title></rect></g>
+</svg>

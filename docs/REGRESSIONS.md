@@ -2,6 +2,10 @@
 
 Reports in the [Facepunch tracker](https://github.com/Facepunch/garrysmod-issues) describe specific branches, maps and dates. A historical report is a reason to test a path. It does not establish that a current dedicated server has the same fault. SRCDS Turbo leaves the engine binaries intact.
 
+## Observed during release testing
+
+On Windows x64, limiting a 64-bot server to eight efficiency cores produced intermittent process shutdown timeouts on both Vanilla and Turbo. Lua received the shutdown event. The runner now records quit latency and supports a second observation limit. Leaving the normal process mask in place avoided the symptom across ten matched repeats. A later test with the timer request disabled also timed out at full affinity. The [shutdown study](SHUTDOWN.md) records both observations. The underlying engine issue remains open.
+
 ## Local mitigations
 
 | Evidence and applicability | What Turbo changes | Regression risk and test |

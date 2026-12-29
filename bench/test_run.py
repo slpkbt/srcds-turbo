@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import io
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -24,6 +25,22 @@ class RunnerTest(unittest.TestCase):
         binary.parent.mkdir(exist_ok=True, parents=True)
         binary.touch()
         self.options = ["--server", f"clean={self.root}", "--out", str(self.base / "results")]
+
+    def test_timer_state_needs_current_matching_data(self):
+        path = self.base / "stats.json"
+        run_info = dict(turbo_version="1.0.0", bots=64, mode="sandbox", map="gm_construct", worker_count=2)
+        record = dict(run_info)
+        record["version"] = record.pop("turbo_version")
+        for flag in (True, False):
+            path.write_text(json.dumps(dict(record, modules=dict(precision=flag))), encoding="utf-8")
+            self.assertIs(run.timer_state(path, 0, run_info), flag)
+        with self.assertRaisesRegex(ValueError, "stale_telemetry"):
+            run.timer_state(path, path.stat().st_mtime_ns, run_info)
+        with self.assertRaisesRegex(ValueError, "wrong_telemetry"):
+            run.timer_state(path, 0, dict(run_info, bots=8))
+        path.write_text(json.dumps(dict(record, modules=dict(precision=0))), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "missing_precision"):
+            run.timer_state(path, 0, run_info)
 
     def test_shutdown_grace(self):
         self.assertEqual(run.parse(self.options).shutdown_timeout, 20)

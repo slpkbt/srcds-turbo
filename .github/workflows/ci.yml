@@ -72,5 +72,7 @@ jobs:
           python -B tests/test_manage.py
           python -B dashboard/test_monitor.py
           python -B tests/guard_profiler_luajit.py
+      - name: Replay published experiments
+        run: python -B bench/replay.py
       - name: Verify packaging
         run: python tools/package.py --platform ${{ matrix.platform }} --build build --out dist
