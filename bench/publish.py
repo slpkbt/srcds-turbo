@@ -223,7 +223,7 @@ def validate(directory, case, expected, record, files):
         return out
 
     variant = expected["variant"]
-    turbo = variant in ("turbo", "turbo_safe", "both_nofs")
+    turbo = variant in ("turbo", "turbo_safe", "both_nofs", "turbo_noguard")
     holy = variant in ("holy_nofs", "both_nofs")
     config = dict(status="ok", clean_exit=True, quit_delivered=True, exit_code=0,
                   turbo_version=RELEASE if turbo else "", holy_version="0.8" if holy else "",
