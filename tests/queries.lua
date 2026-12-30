@@ -38,6 +38,26 @@ assert(queries.stats().hits==n)
 local bytes=string.rep("a"..string.char(0),2048)
 assert(util.Compress(bytes)==string.upper(bytes) and util.Compress(bytes)==string.upper(bytes))
 assert(queries.stats().hits==n+1)
+-- Cold requests stop retaining new strings and copying arrays. Invalidation
+-- and fast recovery still apply to the first burst that follows a cold run.
+for i=1,48 do
+    tick = tick + 1
+    player.GetAll()
+    ents.FindByClass("sent")
+    local input = bytes .. tostring(i)
+    assert(util.Compress(input)==string.upper(input))
+end
+assert(queries.stats().bypasses>=60)
+local hits=queries.stats().hits
+local once=ents.FindByClass("sent")
+assert(ents.FindByClass("sent")[1]==once[1])
+player.GetAll()[1]="invalid"
+assert(#player.GetAll()==0)
+local input=bytes .. "48"
+assert(util.Compress(input)==string.upper(input) and util.Compress(input)==string.upper(input))
+assert(queries.stats().hits==hits+3)
+InvalidateInternalEntityCache()
+assert(ents.FindByClass("sent")[1]~=once[1])
 local replacement=function() return {"new"} end
 local stale=ents.FindByClass
 ents.FindByClass=replacement

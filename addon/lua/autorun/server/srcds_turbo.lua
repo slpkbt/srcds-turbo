@@ -122,7 +122,7 @@ local function publish()
     s.version,s.profile,s.map,s.mode=version,config.profile,game.GetMap(),engine.ActiveGamemode()
     s.target,s.players,s.bots,s.entities=1/engine.TickInterval(),player.GetCount(),#player.GetBots(),ents.GetCount()
     s.physics,s.events,s.addons,s.profiler_elapsed_s=guard.stats(),events,p.addons,p.elapsed_s
-    s.hits,s.misses=q.hits,q.misses
+    s.hits,s.misses,s.bypasses=q.hits,q.misses,q.bypasses
     s.modules={workers=s.worker_count>0,queries=q.classes or q.players,compression=q.compression,
         guard=s.physics.state~="off" and s.physics.state~="unsupported",profiler=p.enabled,telemetry=config.telemetry}
     if system.IsWindows() then s.modules.precision=precise end
@@ -147,7 +147,7 @@ local function tick()
     local now=SysTime()
     if now>=nextUpdate then
         nextUpdate=now+1
-        publish()
+        if config.telemetry then publish() else native.stats(1) end
     end
 end
 local function stop()
@@ -187,6 +187,7 @@ local function command(name,fn)
     end)
 end
 command("status",function()
+    if not config.telemetry and not retired then publish() end
     local s=last
     print(tag..version.." / "..config.profile)
     print(string.format(msg("Rate %.2f / %.2f Hz | P99 (%s) %.3f ms | CPU mean %.3f ms | hits %d | queue %d",
