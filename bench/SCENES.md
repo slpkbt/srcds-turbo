@@ -2,7 +2,7 @@
 
 These workloads run only in isolated, disposable installations. The benchmark rejects human clients. The cleanup scene runs [the normal map cleanup](https://wiki.facepunch.com/gmod/game.CleanUpMap) inside that disposable game. Never use a working server or a shared database.
 
-Run the existing driver with a neutral probe, a fresh output directory and matching installations. For the large fixtures start with an empty Sandbox server on gm_flatgrass. Use at least 12 seconds of warm-up for quiet bodies. On gm_flatgrass the quiet grid starts 4096 units from the origin to keep large fixtures clear of central structures. Verify that every body settles naturally. For changing player scenes, use at least eight bots. The examples below show only the varying arguments.
+Run the existing driver with a neutral probe, a fresh output directory and matching installations. For the large fixtures start with an empty Sandbox server on gm_flatgrass. Use at least 12 seconds of warm-up for quiet bodies. On gm_flatgrass the quiet grid starts 4096 units along the X axis from the starting position to keep large fixtures clear of central structures. Verify that every body settles naturally. For changing player scenes, use at least eight bots. The examples below show only the varying arguments.
 
 | Scene arguments | Work and acceptance |
 |---|---|
