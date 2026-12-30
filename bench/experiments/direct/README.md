@@ -1,5 +1,7 @@
 # Direct Source queries and movement experiments
 
+**Correction after testing real movement.** The synthetic ray and hybrid-list tests compared two calls through the same SDK representation. That representation failed an independent check on real moving hulls. Do not use the 82,944 comparisons or the local timing ratios as proof of engine equivalence or achievable savings. See the [live sweep comparison](../simulation/README.md). The sphere-query addon uses a different interface.
+
 **Research builds only.** These experiments target the Linux x86-64 dedicated server, build 27328237. They do not change the distributed addon or its version. The [research report](../../../RESEARCH_NOTES.md), [launch ledger](../../../BENCHMARK_HISTORY.json) and [lab notes](../../../EXPERIMENT_LOG.md) track the results, including rejected approaches.
 
 ## Reproduction

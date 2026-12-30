@@ -1,0 +1,44 @@
+if mode=="rate" then
+    assert(not SSTInstallPost(mode,true))
+    math.min,math.max=standardMin,standardMax
+end
+local update,ear=GAMEMODE.UpdateAnimation,GAMEMODE.GrabEarAnimation
+local expected=matrix()
+local undo,s=SSTInstallPost(mode,true)
+assert(undo,tostring(s))
+local actual=matrix()
+assert(#actual==2336 and #actual==#expected)
+for i=1,#expected do assert(expected[i]==actual[i],i.." expected "..expected[i].." actual "..actual[i]) end
+if mode=="both" then assert(s.updates==2336 and s.gestures==2336 and s.fallback==0) end
+local p=actor()
+local oldVehicle=PM.InVehicle
+local function compare(fn)
+    change=function() PM.InVehicle=function() return false end end
+    local sample=runFrame(fn,p,123,100)
+    change=nil
+    PM.InVehicle=oldVehicle
+    p.state={}
+    return sample
+end
+assert(compare(update)==compare(GAMEMODE.UpdateAnimation))
+local saved=GAMEMODE.UpdateAnimation
+local custom=function()end
+GAMEMODE.UpdateAnimation=custom
+undo()
+assert(GAMEMODE.UpdateAnimation==custom and GAMEMODE.GrabEarAnimation==ear)
+GAMEMODE.UpdateAnimation=update
+assert(compare(saved)==compare(update))
+local original=SSTPost
+SSTPost=nil
+assert(not SSTInstallPost(mode,true))
+SSTPost=original
+local hash=util.SHA256
+util.SHA256=function()return "other" end
+assert(not SSTInstallPost(mode,true))
+util.SHA256=hash
+assert(not SSTInstallPost("invalid",false))
+assert(SSTPost.rate(1,-1,0,true)==nil)
+assert(SSTPost.rate(1000,120,0,false)==0.1)
+assert(SSTPost.rate(0,120,3,true)==1)
+assert(SSTPost.rate(1,120,3,true)==0.5)
+print("PASS",mode,#expected,s.updates,s.gestures,s.fallback)

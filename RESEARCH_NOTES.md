@@ -2,7 +2,45 @@
 
 These are development results from an isolated Windows 11 host with an i5-13600KF and Ubuntu 24.04 under WSL2. The measurements concern the Linux x86-64 server build 27328237, game 261211. The first series used [the movement experiment](bench/experiments/README.md). The next two series used [new C++ modules and guarded server callbacks](bench/experiments/direct/README.md). This work has not qualified for release. See [the test definition](PERFORMANCE_TARGETS.md), [all recorded attempts](BENCHMARK_HISTORY.json) and [the experiment log](EXPERIMENT_LOG.md).
 
-## BLOCKED · direct native integration
+## BLOCKED · movement, VPhysics and PostThink
+
+The latest [simulation experiments](bench/experiments/simulation/README.md) use the same three workloads. The standalone candidate links C++ UpdateAnimation and GrabEarAnimation bodies to the existing guarded movement and activity addon. Every candidate process reported all three paths active. The alternative physics and movement implementations ran in separate diagnostics with the game still authoritative.
+
+| Scene | Vanilla ms/tick | Candidate ms/tick | Whole-tick change | Target |
+|---|---:|---:|---:|---:|
+| Sandbox 128 | 4.10137 | 4.10286 | −0.04% | +50% |
+| DarkRP 96 | 4.51237 | 4.38029 | +3.02% | +50% |
+| Mixed 64 + 48 props | 4.59148 | 4.52996 | +1.36% | +50% |
+
+These are exploratory ratios of means across two pairs per scene with the order reversed. Each fresh process ran 334 warm-up steps and 600 measured steps. Seeds were 1559 and 3678. All six pairs passed the workload checks, including command counts, activity and empty queues. There were no differences in the three extra outcome counters tracked by the harness. This is insufficient to establish identical gameplay or statistically confirm any small improvement. No confirmatory, stability or release claim follows from this screen.
+
+### What direct engine access buys
+
+Separate observations on the same game-thread CPU clock covered 300 populated ticks per scene. SourceHook entered and exited the real GameMovement001::ProcessMovement and active VPhysics031 environment's Simulate once per command and step respectively. Timing was inclusive, with zero unbalanced windows or counter errors.
+
+| Scene | Instrumented tick ms | Movement ms | Physics ms | Combined share | Hypothetical speedup at zero cost |
+|---|---:|---:|---:|---:|---:|
+| Sandbox | 5.425 | 1.351 | 0.394 | 32.17% | 1.474× |
+| DarkRP | 4.724 | 0.950 | 0.354 | 27.59% | 1.381× |
+| Mixed | 4.834 | 0.762 | 0.550 | 27.14% | 1.373× |
+
+For a share f, replacing both regions at speed s with no integration overhead gives 1 / (1 − f + f/s). Even s approaching infinity leaves these observed samples below 1.50×. At 4× the necessary share rises to 44.44%. These limits apply to these instrumented windows. They do not bound all engine work. The observer costs CPU, so merging these times with the paired screen or adding independent callback fractions would be misleading.
+
+### Movement
+
+- The public SDK view of CMoveData disagreed with public getters in all 1,024 userdata checks. Reading the actual function argument while the command was active also failed the 27-field comparison for 18,432 of 18,432 commands at full population, plus a 512-command control. The probe never wrote through that representation. [GM:Move](https://wiki.facepunch.com/gmod/GM:Move) ran inside the observed boundary, FinishMove outside it.
+- Of 320,130 real movement traces, only three had repeated geometry and mask within a command. Grouping adjacent ground queries using a leaf and entity list on the original rays gave 5, 15 and 0 mismatches in 65,195, 40,953 and 27,346 eligible calls. Rechecking all 15,459 positive answers fixed the sampled differences, with extra list and retry costs. CPU sums for list preparation, calls and retries exceeded the repeated reference in the diagnostic. Timing includes per-call clock overhead. No engine call was suppressed.
+- The public ray flags disagreed with the geometry on all 133,494 moving boxes in that observation. In a separate zero-initialized direct comparison the SDK-created ray returned zero world hits in Sandbox where the reference returned 8,595. Replacing that path with an engine-created sweep over a temporary ICollideable matched the reference on all 136,187 solver-generated queries across the three scenes, including contact normals. This corrects the earlier synthetic evidence below.
+- With identical inputs and query counts the C++ solver using that box instead of calling Lua for each query went from 3.623 to 0.733 ms/tick in Sandbox, 2.595 to 0.518 in DarkRP and 1.838 to 0.427 in Mixed. This measures calculation only. It excludes reading inputs, committing outputs, gameplay callbacks and the rest of the tick. Engine motion remained authoritative.
+- Mode 16 used the same residual-time multiplication in walking and air after impact. Two 600-step sets matched all 153,600 Sandbox and 115,200 DarkRP commands. Mixed still had 18 mismatches in 76,800 commands. Re-evaluating friction before gravity on externally moved players matched all Mixed positions and velocities in those two sets, leaving nine wish-velocity discrepancies. A broader friction retry on solid paths introduced position errors. Extending ground checks to quadrants and accounting for the previous blocked path matched all 38,400 Mixed commands for seed 3678. This did not generalize to other seeds. The same mode 22 checked on five Mixed seeds matched 191,992 out of 192,000 commands, with errors on four seeds. The maximum absolute coordinate difference was about 0.32 units and the maximum velocity-component difference about 40.74 units/s. Its 600-step Sandbox and DarkRP controls on seed 6382 matched all 76,800 and 57,600 commands respectively. The final Mixed-only test, mode 23, applied friction during the full rising arc. It matched 191,993 / 192,000 commands on the same five seeds. Differences included a velocity-component error of 40.74 units/s. A seed fixes the scripted inputs, not the full prop trajectory. One extra matching command across separate launches does not establish superiority. These checks are one-step predictions from stock state. No solver in this series committed player state, emitted touches or replaced the engine's movement callbacks.
+
+### Physics and PostThink
+
+The [physics experiment](bench/experiments/simulation/physics/README.md) read the active environment and exercised C++ broadphase, swept bounds, contact graphs, drag, rotation, impulses and a numerical prediction. On 96 Mixed snapshots, sweep-and-prune reduced a local box scan from 1.744 to 0.749 ms total, while capture took 12.212 ms. Strict boxes missed 442 of 835 active-body contacts. The revised rotational envelope found all 762 future prop pairs in four eligible recordings. One additional rejected recording set still exposed a miss. Only 346 of 18,240 predicted prop positions matched exactly. Maximum error reached 66.37 units. The interface does not accept precomputed islands as inputs to Simulate. The predictor lacks the authoritative constraint and contact response.
+
+The [callback experiments](bench/experiments/simulation/post/README.md) tested three implementations and independent timing controls. The measured [PlayerPostThink notification](https://wiki.facepunch.com/gmod/GM:PlayerPostThink) cost about 0.040, 0.033 and 0.021 ms per tick across all players. UpdateAnimation accounted for 0.201, 0.162 and 0.102 ms. The wider window from FinishMove exit to UpdateAnimation exit includes multiple stages. Its timing cannot be attributed entirely to native PostThink. No validated replacement boundary for CBasePlayer::PostThink was available on this build. The [next integration](NEXT_STEPS.md) requires an authoritative command and contact interface and a separate native post-think measurement.
+
+## Earlier results · direct native integration
 
 Direct access to Source entities, collision properties and the trace interface worked. None of the fresh experiments qualified. The following are whole-game-thread CPU means from clean, alternating, matched processes. Each comparison has its own contemporaneous Vanilla control. A target means the control divided by 1.5. Do not pool these series or add their gains.
 
@@ -66,7 +104,7 @@ The built-in VProf runs each sampled 214 frames. The table uses **inclusive elap
 | Player animation update | 0.993 | 1.032 | 0.480 |
 | Physics frame | 0.834 | 0.719 | 0.963 |
 
-The tested [movement API](https://github.com/danielga/sourcesdk-minimal/blob/99cafecf352ef5e6af6b1dade2566a8680039152/game/shared/igamemovement.h) has no supported input for an existing collision list. The [trace API](https://github.com/danielga/sourcesdk-minimal/blob/99cafecf352ef5e6af6b1dade2566a8680039152/public/engine/IEngineTrace.h) accepts lists only on explicit trace calls. Precomputing a second answer leaves the native solve on the critical path. The [hybrid experiment](bench/experiments/direct/trace/hybrid) repaired 228 mismatches in 82,944 shadow sweeps by repeating positive or ambiguous results. Time for the inner groups improved by 17.87%, 17.55% and 0.76%. Actual player movement did not use them. An alternative list missed 186 hits after retries. The [continuation](NEXT_STEPS.md) requires authoritative integration and simultaneous coverage of additional native work.
+The tested [movement API](https://github.com/danielga/sourcesdk-minimal/blob/99cafecf352ef5e6af6b1dade2566a8680039152/game/shared/igamemovement.h) has no supported input for an existing collision list. The [trace API](https://github.com/danielga/sourcesdk-minimal/blob/99cafecf352ef5e6af6b1dade2566a8680039152/public/engine/IEngineTrace.h) accepts lists only on explicit trace calls. Precomputing a second answer leaves the native solve on the critical path. The [hybrid experiment](bench/experiments/direct/trace/hybrid) repaired 228 internal mismatches in 82,944 synthetic sweeps by repeating positive or ambiguous results. **Superseded as a correctness or cost reference.** Both sides used the same SDK ray representation, which subsequently missed real world hits. Time for the inner groups improved by 17.87%, 17.55% and 0.76%. Actual player movement did not use them. An alternative list missed 186 hits after retries. The [continuation](NEXT_STEPS.md) requires authoritative integration and simultaneous coverage of additional native work.
 
 ## Earlier movement-only study
 
