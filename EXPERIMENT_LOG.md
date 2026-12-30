@@ -97,3 +97,71 @@ Six separate Win64 local LAN attempts used the research server, a retail Steam c
 The local experimental Linux tarball SHA-256 is 98eeab986e7bf249df15b45c6b1dc0b3c44d27be3670a3a6b738cc5288fd644e. The private measurement bundle SHA-256 is cd8f67cbd853d68ee8838a5ecfe82d0c05acd957448a28fbc0a8261573bda21f. It contains 215 CSV files and 752 checksummed entries. A fresh extraction passed every checksum and the [pilot replay](bench/experiments/replay_pilot.py) reproduced all three ratios and intervals. The [launch ledger](BENCHMARK_HISTORY.json) retains all 215 Linux records including diagnostic, incomplete and rejected attempts, plus the six Windows connection summaries. The original per-process data, private console logs and diagnostic profiles remain in the isolated lab.
 
 The checkout passed 57 benchmark tests, 13 management tests, four dashboard tests, LuaJIT guard, callback, query, cache, soak-fixture checks and the Linux scheduler observer checks. The Linux observer requires fcntl and cannot be tested in Windows Python. Offline replay matched 609 files across all ten historical report series. These checks do not qualify the experimental payload. No independent long-run confirmation, six-hour soak, 20-map cycle, final release packaging or publication followed.
+
+## Direct C++ access through public Source factories
+
+The [probe](bench/experiments/direct/interfaces.cpp) reported VEngineServer021, EngineTraceServer003, GameMovement001, PlayerInfoManager002, ServerGameEnts001, ServerGameDLL009, VSERVERTOOLS002, VPhysics031 and VPhysicsCollision007. VSERVERTOOLS003 was absent. The compiler used [GMod x86-64 headers](https://github.com/danielga/sourcesdk-minimal/tree/99cafecf352ef5e6af6b1dade2566a8680039152). No changes to the game binary, the clock or existing clients.
+
+The first observer failed to register its functions on the Lua globals table. The second rejected unexpected CGlobalVars values, including a zero entity limit. Discard that structure completely. In the third capture ascending network indices had 65–66 order reversals and missed the world at slot zero. The fourth walked IServerTools and converted each game entity to its edict through ServerGameEnts001, including slot zero. On three frames all 1,336, 1,337 and 1,339 references agreed in order, bounds, position, solid type and flags. There were 146 other objects without a matching networked entity on each frame. Never use GetEntityCount as a highest valid index.
+
+The [native probe](bench/experiments/direct/spatial.cpp) emits ordered hits from current collision geometry. First validation incorrectly rejected the world reference because IsValid(worldspawn) is false. In each corrected trial six original queries began with that exact reference. Retaining it, the [differential test](bench/experiments/direct/native_check.lua) then matched all 74 reference calls on each of Sandbox, DarkRP and Mixed, with no fallback. The harness changed positions and solid flags, created parents and welds, and removed all six fixtures. Actual slot reuse was not observed. Keep this distinct from performance tests.
+
+## Live queries, batching and the game thread
+
+The native single-query loop re-reads every collision shape on each invocation. It returned the expected entities but recapturing current state consumed the gain. In the first two screens of 16 queries, stock used 557–586 µs, individual native calls 642–690 µs and one shared capture 226–229 µs with the reference map ready. Rebuilding the map cost another 465–472 µs. A version reading collision angles directly still needed 681–714 µs versus 632–646 µs for stock. The four screens performed 1,280 comparisons each. The combined module passed a further 222 comparisons with activation, shutdown and fallback checks. The experimental replacement remains opt-in at assembly time. No Lua API change is required on the calling side.
+
+Tried a bounded worker group operating on copied numeric arrays only. For each scheduler setting the two opposite passes contained 48 groups of 16 queries. No ordered mismatches on the unrestricted or two-CPU mask. Time below covers the caller including result construction, with a prepared reference map. Worker CPU is additional. Waiting occurs inside the elapsed time. Engine capture and Lua access stay on the game thread.
+
+| Requested workers | Actual on 20 CPUs | Caller µs | Extra workers µs | Wait µs | Elapsed µs | Actual on 2 CPUs | Elapsed on 2 CPUs µs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 334 | 0 | 0 | 335 | 0 | 340 |
+| 1 | 1 | 301 | 59 | 43 | 339 | 1 | 364 |
+| 2 | 2 | 299 | 96 | 56 | 353 | 1 | 386 |
+| 4 | 4 | 279 | 120 | 60 | 337 | 1 | 360 |
+| 6 | 6 | 397 | 176 | 79 | 472 | 1 | 373 |
+| 8 | 8 | 354 | 169 | 76 | 430 | 1 | 353 |
+| Auto | 2 | 306 | 90 | 49 | 352 | 1 | 335 |
+
+Four helpers moved CPU time off the caller but did not reduce elapsed time. Explicit batches also require all centers to be known before the first synchronous query returns. Ordinary addon calls do not supply that guarantee. The timed payload used no diagnostic worker extension. The first integrated series contained 18 eligible fresh launches of 934 measured steps each. Sandbox regressed by 3.43%, DarkRP gained 4.26% and Mixed gained 5.84%. The full set fell short of the release gate.
+
+## Native command and trace profiles
+
+Use the built-in inclusive VProf hierarchy only to locate hot regions. The three instrumented frame populations and CPU measurements are separate. EngineTraceServer003 counters were read without resetting them. Between the Move and FinishMove callbacks we observed 414,904 of 436,816 traces in Sandbox, 303,621 of 319,728 in DarkRP and 229,835 of 247,269 in Mixed. Counts do not measure CPU share.
+
+A direct/direct control matched. Reusing an engine leaf and entity list for six proposed hull sweeps gave 100 disagreements in 36,864 Sandbox tests, 42 in 27,648 DarkRP tests and 86 in 18,432 Mixed tests. Two sweeps still gave 81 in 12,288 in Sandbox. Padding the Sandbox region by 32 units instead of two increased disagreements to 117. In the narrow run 36 entities differed and the maximum change in fraction was 0.7337. This invalidates the measured drop from 18.646 to 15.472 ms over the sampled batches.
+
+In a second implementation, retry all list hits and ambiguous responses by calling TraceRay. The box version repaired all 100 Sandbox differences at the cost of 444 retries. Of the original discrepancies, 63 start-point differences coincided with changes in fractionleftsolid and 36 end-point differences with changes in fraction. The alternative swept list still missed 186 hits after retries. Retrying whenever another entity appeared in the box raised repeats to 6,509 and cost 18.732 ms versus 18.134 ms direct. With two sweeps the simple box version also lost, 194.85 versus 191.53 µs per group. Keep this entirely in shadow mode.
+
+## CPU cache and callback experiments
+
+First Sandbox hint screen, 467 ticks and 59,776 commands per arm. Lead 0/4/12 used 5.034/5.110/5.139 ms between 5.365 and 5.453 controls. Reversing lead 0 and control at a second seed yielded 5.084 and 5.166 against 5.121 and 4.784 ms. No consistent advantage. Method chain and selected-site variants used 5.236 and 5.328 against 5.276 and 5.246 ms. The counting variant itself cost 5.624 ms.
+
+The inline animation path matched reference calls in 2,336 offline updates and reported 111,424 updates with no fallback in a separate Sandbox process including startup. The first generic dispatch test correctly declined to replace DarkRP's chat wrapper. The second specialization verifies the exact wrapper, registry, underlying dispatcher and source revisions. It leaves the wrapper and chat handling intact. The offline controls exercised 110 stock cases, eight chat cases and sixteen other DarkRP dispatches. Short component trials are recorded in the ledger and are not additive.
+
+The first command CPU windows began while clients were still joining. They covered 48,854 instead of 51,200 commands in Sandbox. Retain these diagnostic data but require an active measurement barrier for the full-population comparison.
+
+## Full-population windows and process memory
+
+At a stable 400 ticks the repaired sampler matched 51,200/38,400/25,600 commands. With one in eight commands sampled it measured 1.426/0.909/0.764 ms of thread CPU per tick between the return from the gamemode's Move and a FinishMove callback. Shares were 23.70/19.07/15.08%. There were no lost pairings, bypassed commands or ownership changes. The Sandbox repeat sampled every fourth command and found 23.95%. These windows include dispatch and timer cost. The earlier read-only trace counters include client join time. They illustrate call concentration and cannot estimate the corresponding CPU fractions.
+
+Repeated the six-sweep hybrid with 96 and 64 players. DarkRP repaired 42 discrepancies in 27,648 rays with 296 retries, 299.95 to 255.16 µs per sampled group. Mixed repaired 86 in 18,432 rays with 789 retries, 245.31 to 243.45 µs per group. No false negatives observed with box mode on these three traces. Other geometries remain unverified. The cost of reading positions and building inputs in Lua is extra. No normal player command consumes this batch.
+
+The glibc huge-page hint produced 174 MiB of anonymous huge pages instead of zero on a separate process. At the warm sample thread minor faults fell from 61,286 to 16,717. The change during the sampled interval was much smaller, 4,056 versus 3,833. Final resident size rose by 7,148 KiB. On two uninstrumented runs per setting the initial candidate used 5.080 and 4.872 ms, with huge pages 5.006 and 4.867 ms. Single screens with 32 cached objects per bin, four arenas, or 64 KiB string-instruction thresholds gave 8.259, 5.587 and 5.529 ms respectively. The first of those is an outlier retained in full. These are comparisons against the previous experimental Turbo and do not count towards the Vanilla gate. No global memory or CPU settings were changed.
+
+## Combined native and dispatch experiment
+
+The second payload holds the C++ module constant and adds animation dispatch and specialized hook calls. Verified runtime activation in both server modes. The two eligible pairs per scene used 600 measured steps and 76,800/57,600/38,400 commands per process. Mixed seed 7171 moved only 62 of 64 bots on both sides. The retry at 4837 failed the same activity test on Vanilla, despite all 38,400 commands and a successful candidate. Both pairs are excluded and archived. The replacement at 1559 and the earlier 9290 pass in opposite orders. Speedups were 0.9986× Sandbox, 0.9985× DarkRP and 0.9827× Mixed. See [results](RESEARCH_NOTES.md) for tails, thresholds and limitations.
+
+## Native verification and artifacts
+
+The direct branch added 114 launches with 113 measurable CSVs. The first observer failed. Three other launches failed the movement gate. Several successful processes generated negative diagnostic results, all retained. The two candidate comparisons used 15 eligible pairs in total. None meets release protocol.
+
+Verified 57 general benchmark tests, 13 management tests, 13 offline native integration tests and five animation groups. Dispatch tests covered 110 standard cases, eight chat cases and 16 DarkRP calls. The optimized native build and standalone ASan/UBSan build both passed 120 geometry checks, 120 trace checks, 1,260 hybrid checks and 1,000 exact-once worker batches. The initial standalone sanitizer link required unavailable ConVar RTTI. Exclude the vptr check for the standalone controls. The dynamic ThreadSanitizer runtime could not reserve its shadow region in WSL. The static runtime passed all 1,000 worker batches. No sanitizer ran in a timed server.
+
+The rebuilt Linux module matched SHA-256 829bb95e270f9abba73ca606db302485418982fb9f94642ad28b5d396ffe2203. Both regenerated addon trees matched the tested files. All 666 private trace archive entries passed verification on extraction. Replay reconstructed both series from launch CSVs, matched the CPU values and verified component activation. Both extracted experiment packages matched their lab installs. Independent release qualification, install and rollback on both platforms, a six-hour soak, map cycling and live-client acceptance remain open.
+
+| Private artifact | SHA-256 |
+|---|---|
+| traces-native-110.tar.gz | 3ead7c9ae3a1cb87a07829c8187c2fb55d1f914b928f409475a47db099d811e5 |
+| linux-native-110.tar.gz | dbdba0e5c3517956b37ece055285b32e5b79425509c4fd0a4d17acf5980d43cc |
+| dispatch-native-110.tar.gz | 6a0cc2f00cb74e9768b9c7485976154a5dcdf0cc91ecc097c5194ab61caf4e0c |

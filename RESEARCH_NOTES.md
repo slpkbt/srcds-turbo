@@ -1,8 +1,74 @@
 # Game-thread experiments on app 4020
 
-These are development results from an isolated Windows 11 host with an i5-13600KF and Ubuntu 24.04 under WSL2. The measurements concern the Linux x86-64 server build 27328237, game 261211. The experimental server uses the existing native library and server-side Lua from [the movement experiment](bench/experiments/README.md). This work has not qualified for release. See [the test definition](PERFORMANCE_TARGETS.md), [all recorded attempts](BENCHMARK_HISTORY.json) and [the experiment log](EXPERIMENT_LOG.md).
+These are development results from an isolated Windows 11 host with an i5-13600KF and Ubuntu 24.04 under WSL2. The measurements concern the Linux x86-64 server build 27328237, game 261211. The first series used [the movement experiment](bench/experiments/README.md). The next two series used [new C++ modules and guarded server callbacks](bench/experiments/direct/README.md). This work has not qualified for release. See [the test definition](PERFORMANCE_TARGETS.md), [all recorded attempts](BENCHMARK_HISTORY.json) and [the experiment log](EXPERIMENT_LOG.md).
 
-## BLOCKED · no qualifying build
+## BLOCKED · direct native integration
+
+Direct access to Source entities, collision properties and the trace interface worked. None of the fresh experiments qualified. The following are whole-game-thread CPU means from clean, alternating, matched processes. Each comparison has its own contemporaneous Vanilla control. A target means the control divided by 1.5. Do not pool these series or add their gains.
+
+### Direct C++ sphere queries plus the existing movement changes
+
+Three independent pairs per case, six seconds of warm-up and 934 ticks per process. The live sphere wrapper was enabled in every candidate. All nine pairs were eligible. The 95% ranges below are exploratory resampling of just three pairs.
+
+| Scene | Vanilla ms | Candidate ms | Speedup | 95% range | Target ms | Still needed ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Sandbox 128 | 5.3455 | 5.5355 | 0.966× | 0.879–1.033× | 3.5636 | 1.9718 |
+| DarkRP 96 | 5.2366 | 5.0225 | 1.043× | 0.991–1.091× | 3.4911 | 1.5314 |
+| Mixed 64 | 4.6847 | 4.4263 | 1.058× | 1.037–1.082× | 3.1231 | 1.3032 |
+
+| Scene | Mean P99 Vanilla / candidate ms | Mean P99.9 Vanilla / candidate ms |
+|---|---:|---:|
+| Sandbox | 8.568 / 9.891 | 13.578 / 13.940 |
+| DarkRP | 8.920 / 9.326 | 14.609 / 16.284 |
+| Mixed | 7.956 / 6.989 | 10.664 / 8.621 |
+
+The CPU tails worsened in two of the three screens. No claim about stable tail behavior is possible from so few extreme samples. Query ordering passed a separate 222 comparisons with the live integrated module, including shutdown, fallback and reload. That evidence is limited to the tested mutations and maps.
+
+### Direct C++ with guarded animation and dispatch specialization
+
+Two eligible pairs per scene, opposite orders, five seconds of warm-up and 600 ticks per process. Eight Mixed launches produced two valid and two rejected pairs. The full configuration including both additions was measured together. Timing is exploratory. This shorter series used its own Vanilla processes. Comparing it with the preceding table cannot isolate a single feature.
+
+| Scene | Vanilla ms | Candidate ms | Speedup | 95% range | Target ms | Still needed ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Sandbox 128 | 5.0307 | 5.0377 | 0.999× | 0.995–1.002× | 3.3538 | 1.6839 |
+| DarkRP 96 | 5.0359 | 5.0437 | 0.998× | 0.978–1.019× | 3.3573 | 1.6864 |
+| Mixed 64 | 4.9727 | 5.0605 | 0.983× | 0.967–0.998× | 3.3151 | 1.7454 |
+
+| Scene | Mean P99 Vanilla / candidate ms | Mean P99.9 Vanilla / candidate ms |
+|---|---:|---:|
+| Sandbox | 6.935 / 7.041 | 11.570 / 10.707 |
+| DarkRP | 7.683 / 7.545 | 11.917 / 14.750 |
+| Mixed | 7.888 / 8.576 | 9.856 / 9.610 |
+
+Both candidates and their separate controls are preserved. No variant demonstrated a repeatable advantage across all scenes. No distribution, deployment or version change is justified by these results.
+
+### What the game thread can actually save
+
+The Vanilla command timer ran on the game thread for 400 active ticks. A rotating index sampled one command in eight between the return of GM Move and the FinishMove hook. CPU includes the callback boundary and time reads. No subtraction of calibration overhead. The value per tick extrapolates from the sampled commands. Treat the last column as a counterfactual holding all other CPU fixed.
+
+| Workload | Commands | Sampled | Window ms/tick | Share | Ideal speedup if the entire window were free |
+|---|---:|---:|---:|---:|---:|
+| Sandbox | 51,200 | 6,400 | 1.426 | 23.70% | 1.311× |
+| DarkRP | 38,400 | 4,800 | 0.909 | 19.07% | 1.236× |
+| Mixed | 25,600 | 3,200 | 0.764 | 15.08% | 1.178× |
+
+Doubling Sandbox sampling gave 23.95% and 1.315×. The original timer started while players were joining and remains in the ledger separately. At the 1-in-8 estimates, even a free movement window would need another 9.63, 14.26 and 18.25 percentage points of game-thread CPU savings respectively. A 4× optimization instead requires 44.44% total coverage plus any new coordination cost. This does not bound all possible future native work.
+
+The built-in VProf runs each sampled 214 frames. The table uses **inclusive elapsed** milliseconds with instrumentation. Nested rows overlap. These values identify regions to investigate and cannot be combined with the CPU measurements above.
+
+| Region | Sandbox | DarkRP | Mixed |
+|---|---:|---:|---:|
+| SV_Frame | 8.364 | 8.089 | 6.447 |
+| Player PhysicsSimulate | 6.455 | 6.284 | 3.046 |
+| ProcessMovement | 2.096 | 1.628 | 1.021 |
+| TracePlayerBBox inside movement | 0.856 | 0.669 | 0.449 |
+| RunPostThink | 1.600 | 2.328 | 0.839 |
+| Player animation update | 0.993 | 1.032 | 0.480 |
+| Physics frame | 0.834 | 0.719 | 0.963 |
+
+The tested [movement API](https://github.com/danielga/sourcesdk-minimal/blob/99cafecf352ef5e6af6b1dade2566a8680039152/game/shared/igamemovement.h) has no supported input for an existing collision list. The [trace API](https://github.com/danielga/sourcesdk-minimal/blob/99cafecf352ef5e6af6b1dade2566a8680039152/public/engine/IEngineTrace.h) accepts lists only on explicit trace calls. Precomputing a second answer leaves the native solve on the critical path. The [hybrid experiment](bench/experiments/direct/trace/hybrid) repaired 228 mismatches in 82,944 shadow sweeps by repeating positive or ambiguous results. Time for the inner groups improved by 17.87%, 17.55% and 0.76%. Actual player movement did not use them. An alternative list missed 186 hits after retries. The [continuation](NEXT_STEPS.md) requires authoritative integration and simultaneous coverage of additional native work.
+
+## Earlier movement-only study
 
 Three short matched pairs per workload, each with 6 seconds of warm-up and 934 measured ticks (about 14 seconds). Times are milliseconds of CPU on the game thread per tick, averaged over the launches. The target column uses the new Vanilla time divided by 1.5. The last column is the additional time the current build would have to save.
 
