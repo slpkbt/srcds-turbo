@@ -1,0 +1,116 @@
+scene,subset,samples,pct_thread_cpu,lower_pct,upper_pct,cpu_ms_tick,ideal_speedup,required_pct_removed_for_1_50
+sandbox,All three game modules,4844,69.7169,68.0176,71.3096,3.978294,3.3022,47.81
+sandbox,Depth cap with unknown,935,13.4569,12.5331,14.3414,0.767899,1.1555,247.7
+sandbox,Engine in Move to FinishMove,899,12.9388,11.9605,13.9585,0.738333,1.1486,257.62
+sandbox,"Game modules, no visible Lua or unknown",4674,67.2702,65.5306,68.9064,3.838676,3.0553,49.55
+sandbox,Lua before unknown,1243,17.8898,16.2889,19.6166,1.020855,1.2179,186.33
+sandbox,Lua frame visible,1243,17.8898,16.2889,19.6166,1.020855,1.2179,186.33
+sandbox,Lua or unknown frame,1591,22.8984,21.2993,24.5987,1.306661,1.297,145.57
+sandbox,"Move to PostThink, no visible Lua or unknown",2229,32.0807,30.5838,33.5926,1.830639,1.4723,103.9
+sandbox,Named Lua C API,142,2.0437,1.6914,2.4529,0.116622,1.0209,1631.01
+sandbox,Named game code,3,0.0432,0.0,0.0872,0.002464,1.0004,77201.06
+sandbox,Named libc allocation,27,0.3886,0.2689,0.4946,0.022175,1.0039,8577.9
+sandbox,Named lock code CPU,10,0.1439,0.0724,0.2132,0.008213,1.0014,23160.32
+sandbox,Named sleep wrapper CPU,22,0.3166,0.2181,0.4237,0.018068,1.0032,10527.42
+sandbox,Neither Lua nor unknown frame,5146,74.0635,72.3617,75.6587,4.226321,3.8556,45.01
+sandbox,"Post-player, no visible Lua or unknown",1108,15.9468,15.4305,16.4078,0.909981,1.1897,209.03
+sandbox,"Reached executable, no visible Lua",5135,73.9051,72.1928,75.4954,4.217287,3.8322,45.1
+sandbox,Unnamed game code,4841,69.6738,67.9842,71.2641,3.97583,3.2975,47.84
+sandbox,VPhysics after final UpdateAnimation,563,8.1029,7.7811,8.4058,0.462382,1.0882,411.37
+sandbox,edge After exercise to first player,93,1.3385,1.0968,1.5934,0.076379,1.0136,2490.36
+sandbox,edge CalcMainActivity to UpdateAnimation,660,9.499,8.7167,10.1922,0.542047,1.105,350.91
+sandbox,edge Explicit physics exercise,2,0.0288,0.0,0.0721,0.001643,1.0003,115801.59
+sandbox,edge FinishMove to PlayerPostThink,936,13.4713,12.8539,14.166,0.768721,1.1557,247.44
+sandbox,edge Last UpdateAnimation to Think,1132,16.2922,15.7684,16.7573,0.929692,1.1946,204.6
+sandbox,edge Move to FinishMove,1608,23.143,21.848,24.4269,1.320623,1.3011,144.03
+sandbox,edge PlayerPostThink to CalcMainActivity,491,7.0667,6.4181,7.7866,0.40325,1.076,471.7
+sandbox,edge SetupMove to Move,319,4.5912,4.19,4.9877,0.261989,1.0481,726.03
+sandbox,edge StartCommand to SetupMove,776,11.1685,10.3888,11.9761,0.637315,1.1257,298.46
+sandbox,edge Think to Tick,67,0.9643,0.7914,1.1166,0.055026,1.0097,3456.76
+sandbox,edge Tick to exercise,19,0.2735,0.1867,0.3669,0.015604,1.0027,12189.64
+sandbox,edge UpdateAnimation to next player,634,9.1248,8.2818,9.9448,0.520693,1.1004,365.3
+sandbox,mod engine.so,1142,16.4362,15.5299,17.3727,0.937905,1.1967,202.8
+sandbox,mod lua_shared.so,1067,15.3567,13.7715,17.0932,0.876309,1.1814,217.06
+sandbox,mod other,520,7.4841,6.8651,8.1551,0.427067,1.0809,445.39
+sandbox,mod server.so,3048,43.8681,42.6203,45.2049,2.50327,1.7815,75.99
+sandbox,mod unmapped,306,4.4041,4.0413,4.7934,0.251313,1.0461,756.87
+sandbox,mod vphysics.so,654,9.4127,8.947,9.8816,0.537119,1.1039,354.13
+sandbox,sampler ELF leaf,8,0.1151,0.0425,0.2151,0.00657,1.0012,28950.4
+darkrp,All three game modules,3966,57.7621,56.7855,58.7127,3.15974,2.3675,57.71
+darkrp,Depth cap with unknown,1261,18.3656,17.7637,19.0191,1.004648,1.225,181.5
+darkrp,Engine in Move to FinishMove,628,9.1464,8.6091,9.6989,0.500332,1.1007,364.44
+darkrp,"Game modules, no visible Lua or unknown",3737,54.4268,53.3658,55.4938,2.977294,2.1943,61.24
+darkrp,Lua before unknown,1520,22.1378,20.5991,23.8548,1.210995,1.2843,150.57
+darkrp,Lua frame visible,1520,22.1378,20.5991,23.8548,1.210995,1.2843,150.57
+darkrp,Lua or unknown frame,1967,28.648,27.4055,29.927,1.567123,1.4015,116.35
+darkrp,"Move to PostThink, no visible Lua or unknown",1528,22.2543,21.3489,23.1823,1.217368,1.2862,149.78
+darkrp,Named Lua C API,187,2.7235,2.3481,3.1221,0.148984,1.028,1223.9
+darkrp,Named game code,1,0.0146,0.0,0.0454,0.000797,1.0001,228869.96
+darkrp,Named libc allocation,24,0.3495,0.202,0.5068,0.019121,1.0035,9536.25
+darkrp,Named lock code CPU,6,0.0874,0.0306,0.1363,0.00478,1.0009,38144.99
+darkrp,Named sleep wrapper CPU,21,0.3059,0.1947,0.4578,0.016731,1.0031,10898.57
+darkrp,Neither Lua nor unknown frame,4469,65.0879,63.8074,66.3273,3.560484,2.8643,51.21
+darkrp,"Post-player, no visible Lua or unknown",987,14.375,13.9878,14.7981,0.78635,1.1679,231.88
+darkrp,"Reached executable, no visible Lua",4456,64.8986,63.6235,66.15,3.550126,2.8489,51.36
+darkrp,Unnamed game code,3965,57.7475,56.7855,58.6816,3.158943,2.3667,57.72
+darkrp,VPhysics after final UpdateAnimation,514,7.4861,7.0575,7.9721,0.409507,1.0809,445.27
+darkrp,edge After exercise to first player,95,1.3836,1.1605,1.6354,0.075687,1.014,2409.16
+darkrp,edge CalcMainActivity to UpdateAnimation,719,10.4717,9.7265,11.2119,0.572832,1.117,318.32
+darkrp,edge Explicit GLua exercise,1,0.0146,0.0,0.0454,0.000797,1.0001,228869.96
+darkrp,edge Explicit physics exercise,3,0.0437,0.0,0.0901,0.00239,1.0004,76289.99
+darkrp,edge FinishMove to PlayerPostThink,579,8.4327,7.899,9.0022,0.461293,1.0921,395.28
+darkrp,edge Last UpdateAnimation to Think,1011,14.7245,14.3164,15.1582,0.805471,1.1727,226.38
+darkrp,edge Move to FinishMove,1208,17.5937,16.8134,18.3782,0.962422,1.2135,189.46
+darkrp,edge PlayerPostThink to CalcMainActivity,1116,16.2538,15.5813,16.9075,0.889125,1.1941,205.08
+darkrp,edge SetupMove to Move,364,5.3014,4.7776,5.9041,0.290001,1.056,628.76
+darkrp,edge StartCommand to SetupMove,673,9.8018,8.9715,10.6916,0.536184,1.1087,340.07
+darkrp,edge Think to Tick,122,1.7768,1.5039,2.0476,0.097198,1.0181,1875.98
+darkrp,edge Tick to exercise,19,0.2767,0.1755,0.3899,0.015137,1.0028,12045.79
+darkrp,edge UpdateAnimation to next player,526,7.6608,7.0615,8.3391,0.419068,1.083,435.11
+darkrp,mod engine.so,877,12.7729,12.0782,13.4354,0.698712,1.1464,260.97
+darkrp,mod lua_shared.so,1279,18.6278,16.9969,20.4674,1.018988,1.2289,178.94
+darkrp,mod other,777,11.3165,10.5763,12.1337,0.619041,1.1276,294.56
+darkrp,mod server.so,2504,36.469,35.524,37.5446,1.994954,1.574,91.4
+darkrp,mod unmapped,414,6.0296,5.4967,6.5479,0.329837,1.0642,552.83
+darkrp,mod vphysics.so,585,8.5201,7.9391,9.11,0.466074,1.0931,391.23
+darkrp,sampler ELF leaf,5,0.0728,0.0291,0.1236,0.003984,1.0007,45773.99
+mixed,All three game modules,4315,74.0972,72.9734,75.2264,3.581959,3.8606,44.99
+mixed,Depth cap with unknown,1997,34.2925,33.6457,34.959,1.657746,1.5219,97.2
+mixed,Engine in Move to FinishMove,450,7.7274,7.0654,8.3687,0.373553,1.0837,431.37
+mixed,"Game modules, no visible Lua or unknown",2874,49.3524,48.123,50.4667,2.385759,1.9744,67.54
+mixed,Lua before unknown,2276,39.0835,38.2589,39.9058,1.889349,1.6416,85.29
+mixed,Lua frame visible,2276,39.0835,38.2589,39.9058,1.889349,1.6416,85.29
+mixed,Lua in explicit exercise,1570,26.9601,26.5287,27.3577,1.303285,1.3691,123.64
+mixed,Lua or unknown frame,2453,42.123,41.1826,43.0626,2.03628,1.7278,79.13
+mixed,"Move to PostThink, no visible Lua or unknown",1100,18.8892,18.2387,19.6303,0.91313,1.2329,176.47
+mixed,Named Lua C API,137,2.3526,1.9837,2.7294,0.113726,1.0241,1416.89
+mixed,Named game code,1,0.0172,0.0,0.0528,0.00083,1.0002,194114.27
+mixed,Named libc allocation,15,0.2576,0.1501,0.4006,0.012452,1.0026,12940.95
+mixed,Named lock code CPU,7,0.1202,0.0341,0.2334,0.005811,1.0012,27730.61
+mixed,Named sleep wrapper CPU,32,0.5495,0.353,0.7438,0.026564,1.0055,6066.07
+mixed,Neither Lua nor unknown frame,3222,55.3282,54.3866,56.2628,2.67464,2.2386,60.25
+mixed,"Post-player, no visible Lua or unknown",1173,20.1428,19.542,20.7887,0.973728,1.2522,165.49
+mixed,"Reached executable, no visible Lua",3215,55.208,54.2918,56.1173,2.66883,2.2325,60.38
+mixed,Server in explicit exercise,1310,22.4953,21.9466,23.0884,1.087455,1.2902,148.18
+mixed,Unnamed game code,4314,74.0801,72.9538,75.2107,3.581129,3.858,45.0
+mixed,VPhysics after final UpdateAnimation,620,10.6466,10.0998,11.1885,0.514673,1.1192,313.09
+mixed,edge After exercise to first player,61,1.0475,0.8477,1.2607,0.050637,1.0106,3182.2
+mixed,edge CalcMainActivity to UpdateAnimation,326,5.5981,5.0513,6.0686,0.270618,1.0593,595.44
+mixed,edge Explicit GLua exercise,1576,27.0631,26.6438,27.4709,1.308266,1.371,123.17
+mixed,edge Explicit physics exercise,41,0.7041,0.5084,0.9088,0.034035,1.0071,4734.49
+mixed,edge FinishMove to PlayerPostThink,386,6.6284,5.9618,7.3932,0.320426,1.071,502.89
+mixed,edge Last UpdateAnimation to Think,1195,20.5206,19.8683,21.1836,0.991991,1.2582,162.44
+mixed,edge Move to FinishMove,866,14.871,14.1618,15.6643,0.718882,1.1747,224.15
+mixed,edge PlayerPostThink to CalcMainActivity,303,5.2031,4.6956,5.7151,0.251526,1.0549,640.64
+mixed,edge SetupMove to Move,180,3.091,2.6935,3.5026,0.149421,1.0319,1078.41
+mixed,edge StartCommand to SetupMove,384,6.5941,6.1369,7.0497,0.318765,1.0706,505.51
+mixed,edge Think to Tick,37,0.6354,0.4281,0.8366,0.030714,1.0064,5246.33
+mixed,edge Tick to exercise,20,0.3434,0.2257,0.4649,0.016602,1.0034,9705.71
+mixed,edge UpdateAnimation to next player,300,5.1516,4.7435,5.5648,0.249035,1.0543,647.05
+mixed,mod engine.so,655,11.2477,10.4601,12.069,0.543727,1.1267,296.36
+mixed,mod lua_shared.so,824,14.1497,13.2556,15.0423,0.684017,1.1648,235.58
+mixed,mod other,388,6.6627,5.9411,7.4619,0.322086,1.0714,500.29
+mixed,mod server.so,2912,50.0049,49.3108,50.6968,2.417304,2.0002,66.66
+mixed,mod unmapped,148,2.5415,2.2655,2.7911,0.122857,1.0261,1311.58
+mixed,mod vphysics.so,748,12.8447,12.0882,13.6043,0.620928,1.1474,259.51
+mixed,sampler ELF leaf,6,0.103,0.0344,0.1854,0.004981,1.001,32352.38

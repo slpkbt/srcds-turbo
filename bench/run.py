@@ -26,6 +26,9 @@ PROBE = "gmsv_sstprobe_win64.dll" if WINDOWS else "gmsv_sstprobe_linux64.dll"
 NAME = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
+EXTENDED = ("heavy", "quiet", "weld", "npc", "combat", "churn", "cleanup", "glua", "rp", "net")
+
+
 def parse(arguments=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--server", action="append", required=True, metavar="LABEL=ROOT")
@@ -35,13 +38,17 @@ def parse(arguments=None):
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--seconds", type=int, default=15)
     ap.add_argument("--warmup", type=int, default=5)
+    ap.add_argument("--equal-steps", action="store_true",
+                    help="Use fixed simulation step counts for both warmup and measurement")
     ap.add_argument("--seed", type=int, default=2718)
     ap.add_argument("--map", default="gm_construct")
     ap.add_argument("--change-map", default="")
     ap.add_argument("--mode", choices=("sandbox", "darkrp"), default="sandbox")
-    ap.add_argument("--scene", choices=("game", "cluster", "physics", "lua", "mixed", "spatial", "checksum"),
+    ap.add_argument("--scene", choices=("game", "cluster", "physics", "lua", "mixed", "spatial", "checksum", *EXTENDED),
                     default="game")
     ap.add_argument("--props", type=int, default=48)
+    ap.add_argument("--npcs", type=int, default=16)
+    ap.add_argument("--work", type=int, default=16, help="Batches or entities per extended exercise")
     ap.add_argument("--cpus", default="all", help="Comma-separated logical CPU IDs, or all")
     ap.add_argument("--port", type=int, default=27941)
     ap.add_argument("--probe", type=Path, help="Path to the built neutral probe")
@@ -49,6 +56,8 @@ def parse(arguments=None):
     ap.add_argument("--startup-timeout", type=int, default=90)
     ap.add_argument("--shutdown-timeout", type=int, default=20, help="Seconds to wait after normal quit")
     ap.add_argument("--continue-on-error", action="store_true")
+    ap.add_argument("--scheduler", action="store_true",
+                    help="Diagnostic Linux x86-64 scheduler observation, separate from timed trials")
     ap.add_argument("--record-precision", action="store_true",
                     help="Require a fresh Windows Turbo timer snapshot after every launch")
     args = ap.parse_args(arguments)
@@ -62,8 +71,19 @@ def parse(arguments=None):
         ap.error("CPU list must contain distinct, available logical processors")
     if not 2 <= args.slots <= 128 or not all(0 <= x <= args.slots for x in args.bots):
         ap.error("use 2..128 slots and 0..slots bots")
+    max_props = 1000 if args.scene in ("heavy", "quiet") else (500 if args.scene == "weld" else 96)
+    if args.scene == "weld" and args.props % 2:
+        ap.error("weld needs an even number of props")
+    if args.scene in ("combat", "rp", "net") and min(args.bots) < 2:
+        ap.error("combat, rp and net need at least two bots")
+    if args.scene == "rp" and args.mode != "darkrp":
+        ap.error("rp requires --mode darkrp")
+    if args.scene in EXTENDED and args.scene != "rp" and args.mode != "sandbox":
+        ap.error("select Sandbox for this extended workload")
+    if not (1 <= args.npcs <= 128 and 1 <= args.work <= 128):
+        ap.error("npcs and work must be between 1 and 128")
     if not (1 <= args.repeat <= 100 and 1 <= args.seconds <= 7200 and 0 <= args.warmup <= 300
-            and 1 <= args.props <= 96 and 1024 <= args.port <= 65535 and 1 <= args.startup_timeout <= 600
+            and 1 <= args.props <= max_props and 1024 <= args.port <= 65535 and 1 <= args.startup_timeout <= 600
             and 1 <= args.shutdown_timeout <= 300 and 0 <= args.seed < 2**31):
         ap.error("duration, repetitions, prop count, seed or port out of bounds")
     if not NAME.fullmatch(args.map) or (args.change_map and
@@ -83,14 +103,20 @@ def parse(arguments=None):
         if not (root / args.exe).is_file() or not (root / "garrysmod").is_dir():
             ap.error(f"{label} is missing the game or executable")
         servers[label] = root
+    if args.scheduler and (not sys.platform.startswith("linux") or not args.probe or args.warmup < 2):
+        ap.error("--scheduler requires Linux, a neutral probe and at least two seconds of warmup")
     if args.record_precision and (not WINDOWS or args.change_map or any("turbo" not in x.lower() for x in servers)):
         ap.error("precision recording requires Windows Turbo roots and a single map")
     args.server = list(servers.items())
-    args.scenario = (HERE / "scenario.lua").read_text(encoding="utf-8")
+    # Keep the published v1.0.0 protocol byte-for-byte reproducible.
+    filename = "scenario_steps.lua" if args.equal_steps or args.scene in EXTENDED else "scenario.lua"
+    args.scenario = (HERE / filename).read_text(encoding="utf-8")
     if args.scene in ("spatial", "checksum"):
         if args.seconds > 300:
             ap.error("synthetic job scenes are limited to 300 seconds")
         args.scenario = (HERE / "synthetic.lua").read_text(encoding="utf-8") + "\n" + args.scenario
+    if args.scene in EXTENDED:
+        args.scenario = (HERE / "extended.lua").read_text(encoding="utf-8") + "\n" + args.scenario
     args.scenario_hash = sha256(args.scenario.encode()).hexdigest()[:12]
     if args.out.exists() and any(args.out.iterdir()):
         ap.error("select an empty output directory")
@@ -144,7 +170,7 @@ def analyse(path, row, probe):
         if valid:
             row[measure + "_samples"] = len(valid)
             describe(row, valid, measure, "_ms")
-    if row["scene"] in ("lua", "mixed"):
+    if row["scene"] in ("lua", "mixed", "glua"):
         describe(row, [float(x["lua_work_ms"]) for x in rows], "lua_work", "_ms")
     if probe:
         cpu = [float(x["thread_ms"]) for x in rows]
@@ -164,8 +190,84 @@ def analyse(path, row, probe):
             row["thread_over_budget"] = sum(v > budget for v in cpu)
     if row["active_bots"] != row["bots"] or row["live_bots"] != row["bots"]:
         raise ValueError("wrong_bot_count")
-    if row["props"] and not row["awake_peak"]:
+    if row.get("equal_steps"):
+        check_steps(row)
+    if row["scene"] in EXTENDED:
+        check_extended(row)
+    elif row["props"] and not row["awake_peak"]:
         raise ValueError("inactive_physics")
+
+
+def check_steps(row):
+    # Match stepsFor() in scenario.lua, including float32 interval rounding.
+    def steps(seconds):
+        n = seconds * row["target_hz"]
+        return math.ceil(n - n * 2**-24)
+
+    warm, count = steps(row["warmup_s"]), steps(row["requested_seconds"])
+    if (row["warmup_steps"], row["steps"], row["first_step"], row["last_step"],
+            row["sample_count"]) != (warm, count, warm + 1, warm + count, count):
+        raise ValueError("wrong_step_count")
+    commands = row["commands_per_bot"]
+    if commands == {} and not row["bots"]:  # Empty Lua tables can serialize as objects.
+        commands = row["commands_per_bot"] = []
+    if (not isinstance(commands, list) or len(commands) != row["bots"]
+            or any(type(x) is not int or x <= 0 for x in commands)
+            or (row["commands_min"], row["commands_max"], row["commands_total"]) !=
+               (min(commands, default=0), max(commands, default=0), sum(commands))):
+        raise ValueError("invalid_command_counts")
+    events = ["jump_requests", "use_requests", "respawn_requests", "respawns"]
+    if row["scene"] not in EXTENDED:
+        events += ["physics_impulses", "awake_sum", "lua_queries"]
+        expected_props = row["requested_props"] if row["scene"] in ("physics", "mixed") else 0
+        expected_queries = count * 64 if row["scene"] in ("lua", "mixed") else 0
+        if (row["props"] != expected_props or row["lua_queries"] != expected_queries
+                or row["awake_sum"] > count * expected_props
+                or row["physics_impulses"] > count * expected_props):
+            raise ValueError("wrong_scene_work")
+    if (any(type(row[k]) is not int or row[k] < 0 for k in events)
+            or row["jump_requests"] + row["use_requests"] > sum(commands)):
+        raise ValueError("invalid_event_counts")
+
+
+def check_extended(row):
+    scene, metrics = row["scene"], row.get("extended")
+    if not isinstance(metrics, dict) or metrics.get("steps") != row["sample_count"] or not all(
+            type(x) in (int, float) and math.isfinite(x) and x >= 0 for x in metrics.values()):
+        raise ValueError("invalid_extended_counters")
+    if row["moving_bots"] != row["bots"]:
+        raise ValueError("stationary_bot")
+    if scene in ("heavy", "weld", "quiet"):
+        if row["props"] != row["requested_props"]:
+            raise ValueError("wrong_prop_count")
+        if scene == "quiet":
+            if metrics["impulses"] or metrics["awake_sum"]:
+                raise ValueError("quiet_props_awake")
+        elif not metrics["impulses"] or not metrics["awake_sum"]:
+            raise ValueError("inactive_physics")
+        if scene == "weld" and metrics["welds"] * 2 != row["props"]:
+            raise ValueError("wrong_constraint_count")
+    elif scene == "npc":
+        if (metrics["npcs"] != row["requested_npcs"] or metrics["npc_moved"] != metrics["npcs"]
+                or not metrics["npc_orders"]):
+            raise ValueError("inactive_npc")
+    elif scene == "combat":
+        if not metrics["bot_hits"] or metrics["attacks"] != metrics["bullet_callbacks"]:
+            raise ValueError("combat_incomplete")
+    elif scene in ("churn", "cleanup"):
+        if not metrics["created"] or metrics["created"] != metrics["removed"]:
+            raise ValueError("entity_retained")
+        if scene == "cleanup" and (not metrics["cleanups"] or metrics["cleanups"] != metrics["cleanup_done"]):
+            raise ValueError("cleanup_incomplete")
+    elif scene == "rp":
+        if not metrics["equips"] or not metrics["price_checks"] or not metrics["job_checks"]:
+            raise ValueError("inactive_roleplay")
+    elif scene == "glua":
+        if metrics["glua_batches"] != row["sample_count"] * row["work"] or not metrics["compressed_bytes"]:
+            raise ValueError("lua_incomplete")
+    elif scene == "net":
+        if metrics["messages"] != row["sample_count"] * row["work"] or not metrics["net_bytes"]:
+            raise ValueError("net_incomplete")
 
 
 def analyse_jobs(path, row):
@@ -233,8 +335,41 @@ def close_server(proc, row, timeout=20):
         return False
 
 
+def thread_snapshot(proc):
+    """Cumulative seconds for threads visible at an observation boundary."""
+    return {str(t.id): t.user_time + t.system_time for t in proc.threads()}
+
+
+def thread_cost(samples, row):
+    if not samples or "threads" not in samples[0]:
+        return
+    # Threads born during a run have no earlier observable CPU time. A thread
+    # that exits between polls can be missed entirely. Keep the process metric.
+    total = {}
+    for old, new in zip(samples, samples[1:]):
+        for key, value in new["threads"].items():
+            delta = value - old["threads"].get(key, 0)
+            if delta > 0:
+                total[key] = total.get(key, 0) + delta
+    row["thread_cpu_ms"] = {k: round(1000 * v, 3) for k, v in total.items()}
+    row["thread_peak_count"] = max(len(s["threads"]) for s in samples)
+    elapsed = samples[-1]["seconds"] - samples[0]["seconds"]
+    if elapsed > 0:
+        # Use the same sampled range for process and thread totals. The first
+        # instantaneous cpu_percent poll is not representative of the window.
+        used = samples[-1]["process_seconds"] - samples[0]["process_seconds"]
+        row["host_sample_s"] = round(elapsed, 3)
+        row["process_cpu_ms"] = round(1000 * used, 3)
+        row["process_pct"] = round(100 * used / elapsed, 3)
+    row["rss_delta_mib"] = round(samples[-1]["rss_mib"] - samples[0]["rss_mib"], 3)
+
+
 def monitor(proc, opt, data, row, start):
     deadline = start + opt.startup_timeout
+    # A step budget can take longer than its nominal duration under load.
+    # Keep the startup watchdog and the in-engine sustained stall guard.
+    detailed = getattr(opt, "equal_steps", False)
+    scale = 8 if detailed else 1
     events, samples = {}, []
     next_sample = 0
     while True:
@@ -246,12 +381,12 @@ def monitor(proc, opt, data, row, start):
                 events[name] = now
                 if name == "ready":
                     row["startup_s"] = round(now - start, 4)
-                    deadline = now + opt.warmup + 45
+                    deadline = now + opt.warmup * scale + 45
                 elif name == "begin":
-                    deadline = now + opt.seconds + 15
+                    deadline = now + opt.seconds * scale + 15
                     psutil.cpu_percent(percpu=True)
                     proc.cpu_percent()
-                    next_sample = now + .25
+                    next_sample = now if detailed else now + .25
                 elif name == "changing":
                     deadline = now + opt.startup_timeout
                 elif name == "changed":
@@ -271,6 +406,10 @@ def monitor(proc, opt, data, row, start):
                 raise ValueError("rss_limit")
             item = {"seconds": round(now - events["begin"], 3), "process_pct": proc.cpu_percent(),
                     "rss_mib": round(ram.rss / 2**20, 3), "host_cpu_pct": psutil.cpu_percent(percpu=True)}
+            if detailed:
+                item["threads"] = thread_snapshot(proc)
+                times = proc.cpu_times()
+                item["process_seconds"] = times.user + times.system
             if hasattr(ram, "private"):
                 item["private_mib"] = round(ram.private / 2**20, 3)
             samples.append(item)
@@ -281,6 +420,7 @@ def monitor(proc, opt, data, row, start):
             if key in samples[0]:
                 row[key] = round(statistics.fmean(s[key] for s in samples), 3)
         row["rss_peak_mib"] = max(s["rss_mib"] for s in samples)
+        thread_cost(samples, row)
     return samples
 
 
@@ -312,6 +452,12 @@ def run(opt, root, row):
                turbo="turbo" in label or label in ("both", "both_nofs"),
                seconds=opt.seconds, seed=opt.seed, props=opt.props, scene=opt.scene,
                bots=row["bots"], probe=bool(opt.probe))
+    if opt.equal_steps:
+        cfg["equal_steps"] = True
+        row.update(equal_steps=True, requested_seconds=opt.seconds, warmup_s=opt.warmup, requested_props=opt.props)
+    if opt.scene in EXTENDED:
+        cfg.update(extended=True, work=opt.work, npcs=opt.npcs)
+        row.update(work=opt.work, requested_props=opt.props, requested_npcs=opt.npcs)
     source = "local cfg = util.JSONToTable([[" + json.dumps(cfg) + "]])\n"
     source += opt.scenario
     # Each successful exclusive create owns one cleanup callback. ExitStack
@@ -334,7 +480,11 @@ def run(opt, root, row):
             proc.cpu_affinity(opt.cpus)
             if sorted(proc.cpu_affinity()) != sorted(opt.cpus):
                 raise ValueError("affinity_failed")
-            samples = monitor(proc, opt, data, row, start)
+            if getattr(opt, "scheduler", False):
+                import schedwatch
+                samples = schedwatch.monitor(monitor, proc, opt, data, row, start)
+            else:
+                samples = monitor(proc, opt, data, row, start)
             save(opt.out / (row["id"] + ".host.json"), samples)
             ticks = opt.out / (row["id"] + ".csv")
             shutil.copyfile(data / "ticks.txt", ticks)

@@ -15,6 +15,18 @@ import run
 
 
 class RunnerTest(unittest.TestCase):
+    def test_thread_cost(self):
+        row = {}
+        run.thread_cost([
+            dict(threads={"7":.10,"9":.05}, seconds=0, process_seconds=.15, rss_mib=78),
+            dict(threads={"7":.23,"9":.07}, seconds=.30, process_seconds=.30, rss_mib=80),
+            dict(threads={"7":.33,"17":.05}, seconds=.60, process_seconds=.45, rss_mib=81)
+        ], row)
+        self.assertEqual(row["thread_cpu_ms"], {"7":230,"9":20,"17":50})
+        self.assertEqual(row["rss_delta_mib"], 3)
+        self.assertEqual(row["process_cpu_ms"], 300)
+        self.assertEqual(row["process_pct"], 50)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

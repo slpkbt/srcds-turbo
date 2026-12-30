@@ -65,6 +65,10 @@ jobs:
         run: |
           python -m pip install psutil cryptography lupa
           python -B bench/test_run.py
+          python -B bench/test_extended.py
+          python -B bench/test_equal_steps.py
+          python -B bench/test_pairs.py
+          python -B bench/test_paired_run.py
           python -B bench/test_publish.py
           python -B bench/test_density.py
           python -B bench/test_pool_report.py
