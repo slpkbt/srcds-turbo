@@ -21,8 +21,9 @@ local function makeExtended(cfg, abort, start, bots, props)
     -- the player start is on an elevated structure. Acquire the points first.
     local function grid(n, spacing)
         local pts, width = {}, 40
+        local offset = scene == "quiet" and cfg.map == "gm_flatgrass" and 4096 or 1350
         for i = 0, width * width - 1 do
-            local at = start + Vector(1350 + (i % width) * spacing, (math.floor(i / width) - 20) * spacing, 0)
+            local at = start + Vector(offset + (i % width) * spacing, (math.floor(i / width) - 20) * spacing, 0)
             local tr = util.TraceHull({
                 start = at + Vector(0, 0, 192), endpos = at - Vector(0, 0, 4096),
                 mins = Vector(-21, -21, 0), maxs = Vector(21, 21, 82), mask = MASK_PLAYERSOLID
